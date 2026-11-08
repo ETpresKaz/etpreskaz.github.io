@@ -4,10 +4,15 @@ icon: fas fa-info-circle
 order: 4
 ---
 
-Hello, my name is Ethan Kazenske. I am a 18 year old student from Oklahoma who is planning to attend Purdue and major in computer science.
+I'm a Computer Science student at Purdue University, focused on building software products and exploring intellegent systems.
 
-I really enjoy programming. I have built and am currently building multiple projects. I have made a FNN that does digit recognition, and am currently making a productivity software for MacOS. 
+My work spans full-stack application development, robotics, artificial intelligence, and physics simulation.
 
-I took a small coding class my freshman year of highschool, and after that there was no stopping me. From there I have taken classes in both Python and Java.
+I enjoy trying new things, and then taking those projects from an initial concept to a function system.
 
-I hope to be able to document all my projects here!
+Currently focused on:
+
+* Checkpoint — Building a social accountability platform.
+* FriendHand — Developing a robotic arm with kinematics and computer vision.
+* Orbital Simulator — Simulating spacecraft motion and orbital mechanics.
+* NASA SUITS — Developing voice-enabled AI systems for astronaut assistance.
