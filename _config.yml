@@ -29,7 +29,7 @@ github:
   username: ETpresKaz # change to your GitHub username
 
 twitter:
-  username: twitter_username # change to your Twitter username
+  username: EthanKazenske # change to your Twitter username
 
 social:
   # Change to your full name.
@@ -38,11 +38,11 @@ social:
   email: ekazenske+website@icloud.com # change to your email address
   links:
     # The first element serves as the copyright owner's link
-    - https://twitter.com/username # change to your Twitter homepage
+    - https://twitter.com/EthanKazenske # change to your Twitter homepage
     - https://github.com/ETpresKaz # change to your GitHub homepage
     # Uncomment below to add more social links
     # - https://www.facebook.com/username
-    # - https://www.linkedin.com/in/username
+    - https://www.linkedin.com/in/ethan-kazenske-23b3b5361
 
 # Site Verification Settings
 webmaster_verifications:
@@ -98,7 +98,7 @@ theme_mode: # [light | dark]
 cdn:
 
 # the avatar on sidebar, support local or CORS resources
-avatar: /assets/pic/avatarpic_2.jpeg
+avatar: /assets/pic/HHP.EKSRS.2025-136.jpg
 
 # The URL of the site-wide social preview image used in SEO `og:image` meta tag.
 # It can be overridden by a customized `page.image` in front matter.
