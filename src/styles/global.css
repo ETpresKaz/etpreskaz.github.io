@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Metric-matched fallback reduces layout shift while Inter loads. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 90.49%;
+  descent-override: 22.56%;
+  line-gap-override: 0%;
+  size-adjust: 107.06%;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--spacing-nav) + 1rem);
+    background-color: var(--color-background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    text-rendering: optimizeLegibility;
+    min-height: 100svh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-medium;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--palette-soft-white);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* The main landmark receives programmatic focus on navigation; don't ring it. */
+  main:focus {
+    outline: none;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  hr {
+    border-color: var(--color-line);
+  }
+}
+
+@layer components {
+  /* Small uppercase technical label — section numbers, dates, metadata. */
+  .label {
+    @apply font-mono text-meta uppercase text-ink-muted;
+  }
+
+  /* Underline that grows from the left on hover/focus — used by nav and text links. */
+  .link-underline {
+    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition:
+      background-size var(--duration-base) var(--ease-out),
+      color var(--duration-fast) linear;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible,
+  .link-underline[aria-current='page'] {
+    background-size: 100% 1px;
+  }
+
+  /* Arrow glyphs nudge in their direction on hover of the parent `.group`. */
+  .arrow {
+    display: inline-block;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  .group:hover .arrow-ne,
+  .group:focus-visible .arrow-ne {
+    transform: translate(0.12em, -0.12em);
+  }
+  .group:hover .arrow-se,
+  .group:focus-visible .arrow-se {
+    transform: translate(0.12em, 0.12em);
+  }
+  .group:hover .arrow-e,
+  .group:focus-visible .arrow-e {
+    transform: translateX(0.2em);
+  }
+  .group:hover .arrow-w,
+  .group:focus-visible .arrow-w {
+    transform: translateX(-0.2em);
+  }
+
+  /* Scroll-reveal (see components/ui/Reveal.tsx). Only armed after hydration,
+     and only for elements that start below the fold, so content is never hidden
+     from crawlers, no-JS visitors, or the first paint. */
+  [data-reveal='armed'] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  [data-reveal='shown'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal='armed'] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer components {
+  /* Diagonal section hatching, as used in engineering drawings. */
+  .hatch {
+    background-image: repeating-linear-gradient(-45deg, var(--color-line) 0 1px, transparent 1px 10px);
+  }
+}
+
+@keyframes loading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
