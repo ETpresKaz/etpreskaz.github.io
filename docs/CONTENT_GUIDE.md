@@ -74,7 +74,9 @@ export default defineProject({
 | `featuredOrder`  | Position among featured projects on the homepage (lower first).                           |
 | `role`, `period` | Shown in the case study's spec sidebar, e.g. `'Lead developer'`, `'Jan – Apr 2027'`.      |
 | `githubUrl`, `liveUrl` | Absolute `https://` URLs, shown as "Source code" / "Visit deployment".              |
-| `coverImage`     | Large image for the homepage showcase and case-study hero.                                |
+| `coverImage`     | Large image for the homepage feature (cropped 3:2), the Work index and the project page.  |
+| `intro`          | Longer opening shown under the title on the project page (defaults to `description`, which stays short for index rows). |
+| `coverImagePosition` | Focal point when the cover is cropped, e.g. `'30% 40%'`, so the key part stays in frame. |
 | `thumbnail`      | Smaller image for listings (falls back to `coverImage`).                                  |
 | `coverImageAlt`  | **Required whenever an image is set.**                                                    |
 | `video`          | `{ src, poster?, description, captions? }`: hero video. `captions` is a `.vtt` file; include one for any video with speech. |
@@ -141,10 +143,10 @@ The case study is code-split: it downloads only on its own page.
 
 ### 1.5 Featured projects and ordering
 
-- `featured: true` puts the project in homepage **Selected Work** as a full-width showcase. Showcases alternate image left/right.
-- `featuredOrder` orders featured projects; `order` orders the full index.
-- Project numbers ("01", "02"…) come from index position, so they update automatically.
-- If projects exist but none is featured, the homepage keeps its designed empty state with a link to the index.
+- The homepage is one cobalt line: it drops from the introduction into your portrait (`photo` in `src/content/pages/about.ts`, on the right), then zigzags through the projects listed in `sequence` in `src/content/pages/home.ts`, alternating left, right, left… Reorder that list to reorder the homepage. Published projects left out of it appear as rows underneath.
+- Hovering over the portrait (or tapping it on a phone) fades it out to show the About intro and biography from `about.ts`, with a link to the About page. Longer text scrolls inside the frame.
+- `order` orders the Work index and the next-project links.
+- Until a project has a `coverImage` or `video`, its homepage frame says "Photo to come" (text in `home.ts`). Homepage frames crop to 3:2, so set `coverImagePosition` if the subject sits off-centre.
 
 ### 1.6 Publish / unpublish
 
@@ -213,6 +215,7 @@ It becomes the case-study hero, unless `heroMedia` says otherwise. To place it i
 
 - `load` is a dynamic `import()`, so the demo and all of its dependencies become a separate chunk. Nothing downloads on other pages, or on the demo's own page before it's needed.
 - Demos never run during prerendering. The static HTML shows the `fallback` image or text, which is also what visitors without JavaScript see.
+- `layout: 'flow'` lets a demo lay out its own viewport and controls (the Orbital Simulator does this) instead of filling a fixed-ratio stage; `fallbackClassName` sizes the box shown before it loads. When a project's lead media is a demo and it has a `githubUrl`, the page adds **View original project on GitHub** directly below the demo, outside it, so the link survives if the demo fails.
 - `activation: 'visible'` starts loading when the stage comes within 200px of the viewport. `'click'` shows a **Launch interactive demo** button first; use it for heavy WebGL scenes.
 
 ### 2.5 Loading and failure states
@@ -244,7 +247,7 @@ All in **`src/config/site.ts`**:
 
 | Field                     | Notes                                                                                     |
 | ------------------------- | ----------------------------------------------------------------------------------------- |
-| `name`, `shortName`       | `shortName` is the logo ("EK" — the rust period is added automatically).                  |
+| `name`, `shortName`       | `shortName` is the logo ("EK" — the coloured period is added automatically).                  |
 | `title`, `description`    | Homepage `<title>` suffix and default meta description.                                   |
 | `university`, `degree`    | Used in the footer and structured data.                                                   |
 | `location`, `locationShort` | Long and short forms.                                                                   |
@@ -253,7 +256,6 @@ All in **`src/config/site.ts`**:
 | `resume.enabled`, `resume.file` | See below.                                                                          |
 | `seo.defaultImage`        | Social preview image in `public/` (1200×630). Currently `og-image.png`.                   |
 | `navigation`              | Nav items, in order.                                                                      |
-| `heroMeta`                | Label/value row under the hero. Add `{ label: 'Currently', value: '…' }` for temporary status, and remove it when it's out of date. |
 | `url`                     | Site URL for canonical tags and the sitemap. Set automatically in CI (section 7).         |
 
 **Biography and interests:** `src/content/pages/about.ts` (`intro`, `biography`, `interests`, `currentFocus`, `personal`). Empty arrays hide their sections. Education on the About page comes from the experience timeline.
@@ -296,15 +298,17 @@ Edit **`src/content/experience/entries.ts`**:
 
    ```tsx
    import { PageContainer } from '@/components/layout/PageContainer';
-   import { PageHeader } from '@/components/layout/PageHeader';
+   import { PageTitle } from '@/components/layout/PageTitle';
    import { Seo } from '@/lib/seo';
 
    export default function Research() {
      return (
        <>
          <Seo path="/research/" title="Research" description="…" />
-         <PageHeader eyebrow="Research" title="Research." intro="…" />
-         <PageContainer className="py-stack">…</PageContainer>
+         <PageContainer className="pb-section">
+           <PageTitle>Research</PageTitle>
+           …
+         </PageContainer>
        </>
      );
    }
@@ -322,7 +326,7 @@ Edit **`src/content/experience/entries.ts`**:
 
 That's all. The page is code-split, prerendered to `dist/research/index.html`, added to the sitemap, and its `<Seo>` metadata ends up in the static HTML.
 
-**Routing:** paths always end in `/`, because every page is a real `index.html` in a folder. Use the `paths` helpers in `src/lib/paths.ts` and `<Link>` / `TextLink` / `Button` for internal links; they apply the base path automatically. A plain `<a href="/...">` would break on repository-subdirectory hosting.
+**Routing:** paths always end in `/`, because every page is a real `index.html` in a folder. Use the `paths` helpers in `src/lib/paths.ts` and `<Link>` (add `className="link"` for the underlined style) for internal links; they apply the base path automatically. A plain `<a href="/...">` would break on repository-subdirectory hosting.
 
 **SEO:** every page renders exactly one `<Seo>`. Props: `path` (required), `title`, `description`, `image`, `imageAlt`, `type` (`website | article | profile`), `jsonLd`, `noindex`. The build fails if a page forgets it.
 
@@ -332,18 +336,16 @@ That's all. The page is code-split, prerendered to `dist/research/index.html`, a
 
 | Aspect       | Where                                       | How                                                                                                                                                                    |
 | ------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colours      | `src/styles/tokens.css`                     | Change a `--palette-*` value to restyle everywhere. Semantic tokens (`--color-ink`, `--color-accent`…) map palette to role and become Tailwind utilities (`text-ink`, `bg-accent`). `.theme-dark` / `.theme-charcoal` remap them for dark sections. `tests/contrast.test.ts` fails if a change breaks WCAG AA, so add new pairings there. |
-| Typography   | `tokens.css` → `--font-*`, `--text-*`       | Fluid `clamp()` sizes with paired line-height and letter-spacing (`text-display`, `text-h1`…`text-micro`). Fonts are self-hosted via Fontsource, imported in `src/main.tsx`; preloads are added by `scripts/prerender.mjs`. |
-| Spacing      | `tokens.css` → `--spacing-*`                | 4px base used on an 8px rhythm (`p-2`=8px, `p-4`=16px…). Named tokens: `px-gutter` (page margins), `py-section` (between sections), `py-stack` (between blocks). Avoid naming a token after an existing utility (e.g. `block`), because Tailwind generates `inline-<name>` sizing classes from spacing names. |
-| Layout widths | `tokens.css` → `--container-*`             | `reading` 720, `content` 1280, `wide` 1440. Used by `PageContainer size="…"`.                                                                                         |
-| Radius       | `tokens.css` → `--radius-*`                 | `sm` 2px, `md` 4px, `lg` 8px.                                                                                                                                          |
-| Components   | `src/components/{layout,ui,content,projects}` | Each component styles itself with token utilities. There are no hard-coded colours.                                                                                   |
-| Animation    | `tokens.css` → `--animate-*`, keyframes; `src/lib/motion.ts`; `src/styles/global.css` | CSS handles entrances (`animate-lift`, `animate-fade`, `animate-draw`) and hover underlines. `motionConfig` sets durations for Motion (used only by the mobile menu). `<Reveal>` handles scroll reveals. `prefers-reduced-motion` disables all of it globally. |
+| Colours      | `src/styles/tokens.css`                     | Three colours do all the work: warm gray paper `#EAE8E2`, near-black ink `#191919` and cobalt `#2049E8` (the homepage rule, link hover and focus). `muted`, `rule` and `plate` are supporting grays. They become utilities like `text-ink`, `border-rule`, `bg-plate`. Project media supplies every other colour. `tests/contrast.test.ts` fails if a change breaks WCAG AA. |
+| Typography   | `tokens.css` → `--font-*`, `--text-*`       | Barlow Condensed (weight 600) for the name and titles, Instrument Sans for everything else. Fluid sizes: `text-title` (page and project titles, 56→96px), `text-h2`, `text-h3`, `text-lead`, `text-body`, `text-small`, `text-meta`. Fonts are imported in `src/main.tsx` and preloaded by `scripts/prerender.mjs`. |
+| Spacing      | `tokens.css` → `--spacing-*`                | 4px base. Named tokens: `px-gutter` (page margins), `mt-section`/`my-section` (between major sections). |
+| Layout       | `PageContainer`                             | Every page sits in one 1280px frame, so the header, titles, index rows and footer share a left edge. Only the homepage name and featured image break out of it, on purpose. |
+| Links        | `.link` in `src/styles/global.css`          | Visible underline that turns cobalt and thickens on hover and focus. Index rows (`IndexRows`) underline their title in cobalt instead. |
 
-**Homepage dot field.** The static rust "shader" at the top of the homepage is `public/hero-field.svg`, generated by `scripts/generate-hero-field.mjs`. It runs automatically before `dev` and `build`. Its colours come from the `--palette-rust*` tokens, so a palette change updates it too. To change the pattern, edit the constants at the top of the script: `SEED` picks a different arrangement, `COLS`/`ROWS`/`PITCH`/`DOT` set the grid, `levels` sets cluster density, and the `weight`/`headline` terms keep the area behind the headline clear. Placement is set by the `HeroShader` classes in `src/pages/Home.tsx` (a band above the headline on phones and tablets, wrapping around it on desktop). It is deliberately never animated.
+**Homepage name.** The name is sized from the frame width so "KAZENSKE" always fits on one line: `.hero` in `global.css` sets `--name-size` from `--name-em` (the measured width of the word in Barlow Condensed 600) and `--step` (how far the surname is offset: 20px on phones, one column on tablets, a quarter of the frame on desktop). Short desktop screens cap the size so the featured image still peeks above the fold. If you change the font, weight or name, re-measure `--name-em`.
 
 Principles that keep the system coherent:
 
-- Rust (`accent`) is an accent: active states, rules, the signature period, primary CTA. Use `text-accent-ink` for small rust text (the base rust fails AA at small sizes).
-- Large headings are uppercase Space Grotesk, labels are IBM Plex Mono via `.label`, and body text is Inter.
-- Headlines animate with transform only (`animate-lift`), never opacity, so the largest text paints immediately.
+- Flat surfaces, square corners, visible underlines and fine rules. No gradients, shadows, rounded cards, pills or decorative labels.
+- Cobalt appears in exactly two roles: the homepage rule and link hover/focus. Don't use it as a fill.
+- Generous space around the opening and featured project; tighter rows in indexes. Let the pace change as the page goes on.

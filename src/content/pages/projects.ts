@@ -1,10 +1,8 @@
-/** Projects index page copy. */
+/** Work (projects index) page copy. */
 export const projectsContent = {
-  eyebrow: 'Index',
-  headline: 'Work.',
-  intro:
-    'A record of engineering projects — software, artificial intelligence and robotics — each documented with its goals, constraints and technical decisions.',
-  emptyTitle: 'The index is open.',
-  emptyBody:
-    'Project case studies are being written and will appear here as they are published. Each entry will include the problem, the engineering approach, and the results.',
+  headline: 'Work',
+  /** Search-engine description for the page. */
+  description: 'Projects by Ethan Kazenske across software, robotics, simulation and artificial intelligence.',
+  /** Shown only if no projects are published. */
+  empty: 'Project write-ups are on their way.',
 };

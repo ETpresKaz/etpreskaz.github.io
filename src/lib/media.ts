@@ -8,3 +8,8 @@ export function resolveHeroMedia(project: ProjectEntry): 'image' | 'video' | 'de
   if (project.coverImage) return 'image';
   return null;
 }
+
+/** Whether the project has a photo or clip to show. */
+export function hasProjectMedia(project: ProjectEntry): boolean {
+  return Boolean(project.video || project.coverImage || project.thumbnail);
+}

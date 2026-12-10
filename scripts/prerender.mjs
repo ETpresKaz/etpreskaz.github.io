@@ -51,7 +51,7 @@ const fontPreloads = await getFontPreloads();
 async function getFontPreloads() {
   // Preload the two primary latin font files so headings and body text render without a late swap.
   const files = await readdir(join(dist, 'assets'));
-  const wanted = [/^space-grotesk-latin-wght-normal.*\.woff2$/, /^inter-latin-wght-normal.*\.woff2$/];
+  const wanted = [/^barlow-condensed-latin-600-normal.*\.woff2$/, /^instrument-sans-latin-wght-normal.*\.woff2$/];
   return wanted
     .map((pattern) => files.find((f) => pattern.test(f)))
     .filter(Boolean)

@@ -1,13 +1,12 @@
-import { Suspense, use, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
-import { Button } from '@/components/ui/Button';
+import { Suspense, use, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
-import { IconButton } from '@/components/ui/IconButton';
 import { LoadingState } from '@/components/ui/LoadingState';
-import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { useClientValue, usePrefersReducedMotion } from '@/lib/hooks';
-import { cn } from '@/lib/utils';
+import { cn, withBase } from '@/lib/utils';
 import { getDemo } from './registry';
 import type { DemoDefinition, DemoProps } from './types';
+
+const buttonClass = 'cursor-pointer border border-current bg-paper px-5 py-3 text-small font-medium text-ink hover:text-cobalt';
 
 type DemoModule = { default: ComponentType<DemoProps> };
 const moduleCache = new Map<string, Promise<DemoModule>>();
@@ -48,7 +47,7 @@ export function DemoContainer({ id, caption, className }: DemoContainerProps) {
   if (!def) {
     if (import.meta.env.DEV) {
       return (
-        <div role="alert" className="border border-accent p-6 font-mono text-small text-accent-ink">
+        <div role="alert" className="border border-ink p-6 text-small">
           Unknown demo “{id}”. Register it in src/demos/registry.ts.
         </div>
       );
@@ -95,6 +94,56 @@ function DemoStage({ id, def, caption, className }: { id: string; def: DemoDefin
 
   const fallback = <DemoFallback def={def} />;
 
+  if (def.layout === 'flow') {
+    // The demo lays out its own viewport and controls; the box is only for the fallback.
+    const box = (children: ReactNode) => (
+      <div
+        className={cn('relative w-full overflow-hidden', dark ? 'bg-ink text-paper' : 'bg-plate', def.fallbackClassName)}
+        style={def.fallbackClassName ? undefined : { aspectRatio: def.aspectRatio ?? '16 / 9' }}
+      >
+        {children}
+      </div>
+    );
+    return (
+      <figure className={cn('flex flex-col gap-3', className)}>
+        <div ref={stageRef} role="region" aria-label={`Interactive demonstration: ${def.title}`}>
+          {active ? (
+            <ErrorBoundary
+              fallback={(_error, reset) =>
+                box(
+                  <div className="absolute inset-0 flex flex-col items-start justify-end gap-4 p-6">
+                    <p role="alert" className="text-small">The demonstration failed to load.</p>
+                    <button type="button" onClick={reset} className={buttonClass}>
+                      Try again
+                    </button>
+                  </div>,
+                )
+              }
+            >
+              <Suspense fallback={box(<LoadingState label="Loading demonstration" className="absolute inset-0 justify-center px-6" />)}>
+                <DemoLoader id={id} def={def} reducedMotion={reducedMotion} isFullscreen={false} />
+              </Suspense>
+            </ErrorBoundary>
+          ) : (
+            box(
+              <>
+                {fallback}
+                {activation === 'click' && (
+                  <div className="absolute inset-0 flex items-end p-6">
+                    <button type="button" onClick={() => setActive(true)} className={buttonClass}>
+                      Launch interactive demo
+                    </button>
+                  </div>
+                )}
+              </>,
+            )
+          )}
+        </div>
+        {caption && <figcaption className="text-small text-muted">{caption}</figcaption>}
+      </figure>
+    );
+  }
+
   return (
     <figure className={cn('flex flex-col gap-3', className)}>
       <div
@@ -102,8 +151,8 @@ function DemoStage({ id, def, caption, className }: { id: string; def: DemoDefin
         role="region"
         aria-label={`Interactive demonstration: ${def.title}`}
         className={cn(
-          'relative w-full overflow-hidden border border-line',
-          dark ? 'theme-dark' : 'bg-surface',
+          'relative w-full overflow-hidden',
+          dark ? 'bg-ink text-paper' : 'bg-plate',
           isFullscreen && 'flex items-center justify-center',
         )}
         style={isFullscreen ? undefined : { aspectRatio: def.aspectRatio ?? '16 / 9' }}
@@ -113,10 +162,10 @@ function DemoStage({ id, def, caption, className }: { id: string; def: DemoDefin
             fallback={(_error, reset) => (
               <div className="absolute inset-0 flex flex-col items-start justify-end gap-4 p-6">
                 {fallback}
-                <p role="alert" className="label">The demonstration failed to load.</p>
-                <Button variant="secondary" arrow={false} onClick={reset}>
+                <p role="alert" className="text-small">The demonstration failed to load.</p>
+                <button type="button" onClick={reset} className={buttonClass}>
                   Try again
-                </Button>
+                </button>
               </div>
             )}
           >
@@ -131,27 +180,28 @@ function DemoStage({ id, def, caption, className }: { id: string; def: DemoDefin
             {fallback}
             {activation === 'click' && (
               <div className="absolute inset-0 flex items-end p-6">
-                <Button onClick={() => setActive(true)} arrow="e">
+                <button type="button" onClick={() => setActive(true)} className={buttonClass}>
                   Launch interactive demo
-                </Button>
+                </button>
               </div>
             )}
           </div>
         )}
 
         {active && canFullscreen && (
-          <IconButton
-            label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          <button
+            type="button"
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             onClick={toggleFullscreen}
-            className="absolute top-3 right-3 z-10 bg-background"
+            className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center border border-ink bg-paper text-ink"
           >
-            <span aria-hidden="true" className="font-mono text-small">{isFullscreen ? '⤡' : '⤢'}</span>
-          </IconButton>
+            <span aria-hidden="true">{isFullscreen ? '⤡' : '⤢'}</span>
+          </button>
         )}
       </div>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <span className="label">Interactive — {def.title}</span>
-        {caption && <span className="text-small text-ink-muted">{caption}</span>}
+        <span className="text-small font-medium">{def.title}</span>
+        {caption && <span className="text-small text-muted">{caption}</span>}
       </figcaption>
     </figure>
   );
@@ -160,11 +210,11 @@ function DemoStage({ id, def, caption, className }: { id: string; def: DemoDefin
 function DemoFallback({ def }: { def: DemoDefinition }) {
   const { image, alt, text } = def.fallback ?? {};
   if (image) {
-    return <ResponsiveImage src={image} alt={alt ?? def.title} aspectRatio={def.aspectRatio ?? '16 / 9'} className="absolute inset-0" />;
+    return <img src={withBase(image)} alt={alt ?? def.title} loading="lazy" className="absolute inset-0 size-full object-cover" />;
   }
   return (
-    <div className="hatch absolute inset-0 flex items-start p-6">
-      <p className="label max-w-[48ch]">{text ?? `${def.title} — interactive demonstration (requires JavaScript).`}</p>
+    <div className="absolute inset-0 flex items-start p-6">
+      <p className="max-w-[48ch] text-small opacity-80">{text ?? `${def.title} — interactive demonstration (requires JavaScript).`}</p>
     </div>
   );
 }

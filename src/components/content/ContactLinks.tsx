@@ -1,6 +1,5 @@
 import { siteConfig, type SiteConfig } from '@/config/site';
 import { cn, getResumeUrl } from '@/lib/utils';
-import { Arrow } from '@/components/ui/Arrow';
 
 export interface ContactChannel {
   id: 'email' | 'github' | 'linkedin' | 'resume';
@@ -35,50 +34,29 @@ function prettyUrl(url: string): string {
 }
 
 export interface ContactLinksProps {
-  /** 'rows': large editorial rows (Contact page). 'compact': small list (footer, menu). */
-  variant?: 'rows' | 'compact';
   include?: ContactChannel['id'][];
   className?: string;
 }
 
-export function ContactLinks({ variant = 'rows', include, className }: ContactLinksProps) {
+/** Contact channels as ruled rows: the service on the left, the handle on the right. */
+export function ContactLinks({ include, className }: ContactLinksProps) {
   const channels = getContactChannels().filter((c) => !include || include.includes(c.id));
   if (!channels.length) return null;
 
-  if (variant === 'compact') {
-    return (
-      <ul className={cn('flex flex-col gap-2', className)}>
-        {channels.map((c) => (
-          <li key={c.id}>
-            <a
-              href={c.href}
-              className="group link-underline inline-flex items-baseline gap-1.5 text-small hover:text-accent-ink"
-              {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              {...(c.id === 'resume' ? { download: true } : {})}
-            >
-              {c.label}
-              <Arrow direction={c.id === 'resume' ? 'se' : 'ne'} className="text-[0.85em]" />
-              {c.external && <span className="sr-only"> (opens in a new tab)</span>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
   return (
-    <ul className={cn('border-b border-line', className)}>
+    <ul className={cn('border-t border-ink', className)}>
       {channels.map((c) => (
-        <li key={c.id} className="border-t border-line">
+        <li key={c.id} className="border-b border-rule">
           <a
             href={c.href}
-            className="group grid grid-cols-12 items-baseline gap-x-6 gap-y-2 py-6 transition-colors duration-150 hover:text-accent-ink md:py-8"
+            className="group grid gap-x-6 gap-y-1 py-5 focus-visible:outline-offset-2 sm:grid-cols-12 sm:items-baseline"
             {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             {...(c.id === 'resume' ? { download: true } : {})}
           >
-            <span className="label col-span-12 md:col-span-3">{c.label}</span>
-            <span className="col-span-11 break-all font-display text-h3 md:col-span-8">{c.value}</span>
-            <Arrow direction={c.id === 'resume' ? 'se' : 'ne'} className="col-span-1 justify-self-end font-display text-h3" />
+            <span className="font-display text-h3 uppercase decoration-2 underline-offset-[0.1em] group-hover:text-cobalt group-hover:underline group-focus-visible:text-cobalt group-focus-visible:underline sm:col-span-4">
+              {c.label}
+            </span>
+            <span className="text-body text-muted sm:col-span-8">{c.value}</span>
             {c.external && <span className="sr-only"> (opens in a new tab)</span>}
           </a>
         </li>

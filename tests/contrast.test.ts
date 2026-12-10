@@ -20,21 +20,14 @@ const contrast = (a: string, b: string) => {
 describe('colour contrast (WCAG 2.2 AA)', () => {
   it.each([
     // [foreground, background, minimum]
-    ['charcoal', 'ivory', 4.5],
-    ['charcoal', 'soft-white', 4.5],
-    ['muted-ink', 'ivory', 4.5],
-    ['rust-ink', 'ivory', 4.5],
-    ['soft-white', 'rust-ink', 4.5],
-    ['ivory', 'deep-charcoal', 4.5],
-    ['ivory', 'charcoal', 4.5],
-    ['muted-light', 'deep-charcoal', 4.5],
-    ['muted-light', 'charcoal', 4.5],
-    ['rust-light', 'deep-charcoal', 4.5],
-    ['rust-light', 'charcoal', 4.5],
-    ['deep-charcoal', 'rust-light', 4.5],
-    // Large display text and non-text indicators only need 3:1.
-    ['rust', 'ivory', 3],
-    ['rust', 'charcoal', 3],
+    ['ink', 'paper', 4.5], // body text
+    ['muted', 'paper', 4.5], // secondary text
+    ['cobalt', 'paper', 4.5], // link hover/focus states
+    ['paper', 'cobalt', 4.5], // text selection
+    ['ink', 'plate', 4.5], // text over empty media frames
+    ['muted', 'plate', 4.5], // the "to come" caption in empty frames
+    ['paper', 'ink', 4.5], // code blocks, dark demo stages
+    ['cobalt', 'paper', 3], // focus rings and the hero rule (non-text, 3:1)
   ] as const)('%s on %s ≥ %s:1', (fg, bg, min) => {
     expect(palette[fg], `missing --palette-${fg}`).toBeDefined();
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(min);

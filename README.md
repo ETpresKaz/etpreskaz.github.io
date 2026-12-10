@@ -2,8 +2,9 @@
 
 A statically generated engineering portfolio built with React, TypeScript, Vite, Tailwind CSS and MDX, and deployed to GitHub Pages.
 
+- **Editing your text:** start with [`EDIT_CONTENT.md`](EDIT_CONTENT.md): where your bio, projects and homepage copy live.
 - **Content guide:** [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md) covers adding projects, demos, experience and pages, and changing the design.
-- **Stack:** React 19 · React Router 7 · Vite 8 · Tailwind CSS 4 · MDX 3 · Motion · Vitest.
+- **Stack:** React 19 · React Router 7 · Vite 8 · Tailwind CSS 4 · MDX 3 · Vitest.
 
 ## Requirements
 
@@ -49,7 +50,7 @@ scripts/
 
 **Static generation, not an SPA fallback.** Every route, including each project, is rendered at build time to its own `index.html` with complete content and metadata. Visiting or refreshing any URL serves real HTML, crawlers see full content without running JavaScript, and React then hydrates the page for client-side navigation. Unknown URLs get GitHub Pages' `404.html`, which is the prerendered not-found page.
 
-**Performance.** Each page and case study is its own chunk and is preloaded via `<link rel="modulepreload">` in its HTML. Motion and the mobile menu load on first use. Fonts are self-hosted (latin subsets, primary fonts preloaded). Images sit in fixed-ratio frames, so they never shift the layout. Heavy demo libraries are only ever loaded by the demo that needs them.
+**Performance.** Each page and case study is its own chunk and is preloaded via `<link rel="modulepreload">` in its HTML. Fonts are self-hosted (latin subsets, Barlow Condensed and Instrument Sans preloaded). Heavy demo libraries are only ever loaded by the demo that needs them.
 
 **Content safety.** Content is validated on load. Errors name the file and field, show in the dev overlay, and fail the build. With zero projects the site builds and renders designed empty states.
 

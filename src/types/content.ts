@@ -21,6 +21,8 @@ export interface Project {
   subtitle: string;
   /** Short overview paragraph used on index pages, the case-study overview and SEO. */
   description: string;
+  /** Longer opening shown under the title on the project page. Defaults to `description`. */
+  intro?: string;
 
   /** Discipline, e.g. "Robotics". Free text. */
   category: string;
@@ -52,6 +54,11 @@ export interface Project {
   coverImage?: string;
   /** Alt text for cover/thumbnail. Required when an image is provided. */
   coverImageAlt?: string;
+  /**
+   * CSS object-position for the cover when it is cropped (e.g. the homepage feature),
+   * so the important part stays in frame. Example: '30% 45%'. Default 'center'.
+   */
+  coverImagePosition?: string;
 
   /** Hero video for the case study. */
   video?: {

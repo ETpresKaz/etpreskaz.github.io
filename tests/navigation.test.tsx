@@ -1,72 +1,52 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { siteConfig } from '@/config/site';
 import { preloadRoute } from '@/routes';
 import { renderApp } from './render';
 
-const originalSocial = { ...siteConfig.social };
-afterEach(() => {
-  siteConfig.social = { ...originalSocial };
-});
-
-const primaryNav = () => screen.getAllByRole('navigation', { name: 'Primary' })[0]!;
+const primaryNav = () => screen.getByRole('navigation', { name: 'Primary' });
 
 describe('navigation', () => {
-  it('renders the logo and every configured link', async () => {
+  it('renders EK and the three primary links, always visible (no menu toggle)', async () => {
     await renderApp('/');
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Ethan Kazenske — home' })).toHaveTextContent('EK.');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Ethan Kazenske — home' })).toHaveTextContent('EK');
+    expect(siteConfig.navigation.map((i) => i.label)).toEqual(['Work', 'About', 'Contact']);
     for (const item of siteConfig.navigation) {
       expect(within(primaryNav()).getByRole('link', { name: item.label })).toHaveAttribute('href', item.href);
     }
+    expect(screen.queryByRole('button', { name: /menu/i })).toBeNull();
   });
 
-  it('marks the active page, including nested project routes', async () => {
+  it('marks the active page', async () => {
     await renderApp('/about/');
     expect(within(primaryNav()).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
     expect(within(primaryNav()).getByRole('link', { name: 'Work' })).not.toHaveAttribute('aria-current');
   });
 
-  it('shows the GitHub link only when configured, as a safe external link', async () => {
-    siteConfig.social.github = '';
-    const { unmount } = await renderApp('/');
-    expect(within(primaryNav()).queryByRole('link', { name: /github/i })).toBeNull();
-    unmount();
-
-    siteConfig.social.github = 'https://github.com/example';
-    await renderApp('/');
-    const link = within(primaryNav()).getByRole('link', { name: /github/i });
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  it('marks Work as active on project pages', async () => {
+    await renderApp('/projects/friendhand/');
+    expect(within(primaryNav()).getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('opens the mobile menu, locks scrolling, and closes with Escape returning focus', async () => {
-    const user = userEvent.setup();
+  it('links external profiles in the footer as safe new-tab links', async () => {
     await renderApp('/');
-    const toggle = screen.getByRole('button', { name: /menu/i });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    const menu = await screen.findByTestId('mobile-menu');
-    expect(within(menu).getByRole('link', { name: /about/i })).toBeInTheDocument();
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    expect(document.getElementById('main')).toHaveAttribute('inert');
-
-    await user.keyboard('{Escape}');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveFocus();
-    expect(document.documentElement.style.overflow).toBe('');
+    const footer = screen.getByRole('contentinfo');
+    for (const name of [/github/i, /linkedin/i]) {
+      const link = within(footer).getByRole('link', { name });
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
   });
 
   it('navigates client-side and moves focus to the main landmark', async () => {
     const user = userEvent.setup();
     await renderApp('/');
-    await act(() => preloadRoute('/experience/'));
-    await user.click(within(primaryNav()).getByRole('link', { name: 'Experience' }));
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Experience.'));
+    await act(() => preloadRoute('/contact/'));
+    await user.click(within(primaryNav()).getByRole('link', { name: 'Contact' }));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Contact'));
     expect(document.getElementById('main')).toHaveFocus();
-    expect(document.title).toBe('Experience — Ethan Kazenske');
+    expect(document.title).toBe('Contact — Ethan Kazenske');
   });
 
   it('provides a skip link to the main content', async () => {

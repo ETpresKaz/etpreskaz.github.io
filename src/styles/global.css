@@ -1,22 +1,11 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
-/* Metric-matched fallback reduces layout shift while Inter loads. */
-@font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial');
-  ascent-override: 90.49%;
-  descent-override: 22.56%;
-  line-gap-override: 0%;
-  size-adjust: 107.06%;
-}
-
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--spacing-nav) + 1rem);
-    background-color: var(--color-background);
+    background-color: var(--color-paper);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -26,17 +15,17 @@
   }
 
   body {
-    @apply bg-background font-sans text-body text-ink antialiased;
-    font-feature-settings: 'cv11', 'ss01', 'ss03';
-    text-rendering: optimizeLegibility;
+    @apply bg-paper font-sans text-body text-ink antialiased;
     min-height: 100svh;
+    /* Featured media bleeds to the viewport edge; never let it cause sideways scrolling. */
+    overflow-x: clip;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply font-display font-medium;
+    font-weight: 600;
     text-wrap: balance;
   }
 
@@ -45,14 +34,13 @@
   }
 
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--palette-soft-white);
+    background-color: var(--color-cobalt);
+    color: var(--color-paper);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 4px;
   }
 
   /* The main landmark receives programmatic focus on navigation; don't ring it. */
@@ -67,69 +55,52 @@
     display: block;
     max-width: 100%;
   }
-
-  hr {
-    border-color: var(--color-line);
-  }
 }
 
 @layer components {
-  /* Small uppercase technical label — section numbers, dates, metadata. */
-  .label {
-    @apply font-mono text-meta uppercase text-ink-muted;
-  }
-
-  /* Underline that grows from the left on hover/focus — used by nav and text links. */
-  .link-underline {
-    background-image: linear-gradient(var(--color-accent), var(--color-accent));
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 0% 1px;
+  /* Visible underline; turns cobalt and thickens on hover/focus. */
+  .link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
     transition:
-      background-size var(--duration-base) var(--ease-out),
-      color var(--duration-fast) linear;
+      color var(--duration-fast) linear,
+      text-decoration-color var(--duration-fast) linear;
   }
-  .link-underline:hover,
-  .link-underline:focus-visible,
-  .link-underline[aria-current='page'] {
-    background-size: 100% 1px;
-  }
-
-  /* Arrow glyphs nudge in their direction on hover of the parent `.group`. */
-  .arrow {
-    display: inline-block;
-    transition: transform var(--duration-base) var(--ease-out);
-  }
-  .group:hover .arrow-ne,
-  .group:focus-visible .arrow-ne {
-    transform: translate(0.12em, -0.12em);
-  }
-  .group:hover .arrow-se,
-  .group:focus-visible .arrow-se {
-    transform: translate(0.12em, 0.12em);
-  }
-  .group:hover .arrow-e,
-  .group:focus-visible .arrow-e {
-    transform: translateX(0.2em);
-  }
-  .group:hover .arrow-w,
-  .group:focus-visible .arrow-w {
-    transform: translateX(-0.2em);
+  .link:hover,
+  .link:focus-visible {
+    color: var(--color-cobalt);
+    text-decoration-thickness: 2px;
   }
 
-  /* Scroll-reveal (see components/ui/Reveal.tsx). Only armed after hydration,
-     and only for elements that start below the fold, so content is never hidden
-     from crawlers, no-JS visitors, or the first paint. */
-  [data-reveal='armed'] {
-    opacity: 0;
-    transform: translateY(1.5rem);
+  /*
+   * Homepage name composition. Sizes derive from the frame width so "KAZENSKE"
+   * always fits on one line beside its offset:
+   *   --name-em  width of "KAZENSKE" in em at weight 600 (measured in the browser)
+   *   --step     how far the surname is pushed right
+   */
+  .hero {
+    --frame: min(100vw - 2 * var(--spacing-gutter), var(--container-content));
+    --step: 1.25rem;
+    --name-em: 3.68; /* 3.64em measured at weight 600, plus 1% so it never clips */
+    --name-size: calc((var(--frame) - var(--step)) / var(--name-em));
   }
-  [data-reveal='shown'] {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity var(--duration-slow) var(--ease-out),
-      transform var(--duration-slow) var(--ease-out);
+  @media (min-width: 48rem) {
+    /* Tablets: the surname steps in by one grid column so the stagger reads as deliberate. */
+    .hero {
+      --step: calc(var(--frame) / 12 + 0.125rem);
+    }
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      /* The start of grid column 4: a quarter of the frame plus a quarter gap. */
+      --step: calc(var(--frame) / 4 + 0.375rem);
+      /* Short screens: keep both lines and the top of the featured image above the fold. */
+      --name-size: min(
+        calc((var(--frame) - var(--step)) / var(--name-em)),
+        calc((100svh - 14rem) / 1.7)
+      );
+    }
   }
 }
 
@@ -139,19 +110,7 @@
   ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
-  }
-  [data-reveal='armed'] {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@layer components {
-  /* Diagonal section hatching, as used in engineering drawings. */
-  .hatch {
-    background-image: repeating-linear-gradient(-45deg, var(--color-line) 0 1px, transparent 1px 10px);
   }
 }
 

@@ -25,6 +25,13 @@ describe('validateProject', () => {
     expect(validateProject(makeProject({ slug: 'other' }), at, { folder: 'test-project' }).join()).toMatch(/must match its folder/);
   });
 
+  it('lets drafts keep TODO placeholders but blocks publishing them', () => {
+    const draft = makeProject({ description: 'TODO: write this', published: false });
+    expect(validateProject(draft, at, { folder: 'test-project', demoIds: [] })).toEqual([]);
+    const live = makeProject({ description: 'TODO: write this', published: true });
+    expect(validateProject(live, at, { folder: 'test-project', demoIds: [] }).join()).toMatch(/"description" still contains a TODO/);
+  });
+
   it('catches typos via unknown fields', () => {
     const issues = validateProject({ ...makeProject(), feature: true }, at);
     expect(issues.join()).toMatch(/unknown field "feature"/);

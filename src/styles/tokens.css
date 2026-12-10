@@ -1,36 +1,21 @@
 /*
- * Design tokens — the single source of truth for color, type, spacing and motion.
+ * Design tokens — the single source of truth for colour, type, spacing and layout.
  *
- * Layers:
- *   1. Palette (`--palette-*`): raw brand values. Never referenced by components directly.
- *   2. Semantic tokens (`@theme`): what components use. Tailwind turns these into
- *      utilities (e.g. `--color-ink` → `text-ink`, `bg-ink`, `border-ink`).
- *   3. Surface themes (`.theme-dark`, `.theme-charcoal`): re-map the semantic tokens
- *      so any component placed inside a dark section adapts automatically.
+ * The palette is deliberately small: warm gray paper, near-black ink and one cobalt
+ * accent for the hero rule and link states. Project media supplies every other colour.
  *
- * Contrast notes (WCAG 2.2 AA, verified in tests/contrast.test.ts):
- *   - Rust (#C65D35) on ivory is 3.6:1 → large text, rules and indicators only.
- *     Small rust text uses `--palette-rust-ink` (≈5:1).
- *   - Muted gray (#898782) on ivory is 3.1:1 → decorative/large use only.
- *     Small secondary text uses `--palette-muted-ink` (≈4.8:1).
+ * Contrast (WCAG 2.2 AA, verified in tests/contrast.test.ts):
+ *   ink on paper ≈ 15:1, muted on paper ≈ 5.6:1, cobalt on paper ≈ 5.3:1.
+ *   `--palette-rule` and `--palette-plate` are non-text surfaces only.
  */
 
 :root {
-  /* — Brand palette — */
-  --palette-charcoal: #242424;
-  --palette-deep-charcoal: #191919;
-  --palette-rust: #c65d35;
-  --palette-ivory: #f2efe9;
-  --palette-muted-gray: #898782;
-  --palette-border-gray: #d8d3cb;
-  --palette-soft-white: #faf8f4;
-
-  /* — Accessible derivatives of the brand palette — */
-  --palette-rust-ink: #a84a26; /* rust for small text / filled buttons on light */
-  --palette-rust-light: #db7550; /* rust for small text on dark */
-  --palette-muted-ink: #6b6863; /* secondary text on light */
-  --palette-muted-light: #a29f99; /* secondary text on dark */
-  --palette-graphite: #3a3936; /* hairlines on dark */
+  --palette-paper: #eae8e2;
+  --palette-ink: #191919;
+  --palette-cobalt: #2049e8;
+  --palette-muted: #5c5a55; /* secondary text */
+  --palette-rule: #c4c0b7; /* fine dividers */
+  --palette-plate: #dcd9d1; /* empty media frames */
 }
 
 @theme static {
@@ -39,136 +24,51 @@
   --font-*: initial;
   --radius-*: initial;
 
-  /* ───────────── Color ───────────── */
-  --color-background: var(--palette-ivory); /* page background */
-  --color-surface: var(--palette-soft-white); /* raised panels, media frames */
-  --color-ink: var(--palette-charcoal); /* primary text */
-  --color-ink-muted: var(--palette-muted-ink); /* secondary text (AA) */
-  --color-ink-subtle: var(--palette-muted-gray); /* decorative text, large numerals */
-  --color-accent: var(--palette-rust); /* rules, indicators, large type */
-  --color-accent-ink: var(--palette-rust-ink); /* small accent text, button fills */
-  --color-on-accent: var(--palette-soft-white); /* text on accent fills */
-  --color-line: var(--palette-border-gray); /* hairline borders */
-  --color-line-strong: var(--palette-charcoal); /* emphasized rules */
-  --color-dark: var(--palette-deep-charcoal); /* high-contrast environments */
-  --color-charcoal: var(--palette-charcoal);
+  /* ───────────── Colour ───────────── */
+  --color-paper: var(--palette-paper);
+  --color-ink: var(--palette-ink);
+  --color-muted: var(--palette-muted);
+  --color-cobalt: var(--palette-cobalt);
+  --color-rule: var(--palette-rule);
+  --color-plate: var(--palette-plate);
 
   /* ───────────── Typography ───────────── */
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
-  /* Fluid scale: clamp(mobile, fluid, desktop) */
-  --text-display: clamp(2.75rem, 1rem + 7.5vw, 7rem); /* 44 → 112px */
-  --text-display--line-height: 0.9;
-  --text-display--letter-spacing: -0.04em;
+  /* Project and page titles: 56 → 96px. */
+  --text-title: clamp(3.5rem, 2.25rem + 4vw, 6rem);
+  --text-title--line-height: 0.9;
+  --text-title--letter-spacing: -0.01em;
 
-  --text-h1: clamp(2.5rem, 1.25rem + 5vw, 5rem); /* 40 → 80px */
-  --text-h1--line-height: 0.95;
-  --text-h1--letter-spacing: -0.035em;
+  /* Index rows and section headings: 32 → 52px. */
+  --text-h2: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  --text-h2--line-height: 0.95;
 
-  --text-h2: clamp(2rem, 1.25rem + 3vw, 3.5rem); /* 32 → 56px */
-  --text-h2--line-height: 1;
-  --text-h2--letter-spacing: -0.03em;
+  --text-h3: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
+  --text-h3--line-height: 1.05;
 
-  --text-h3: clamp(1.5rem, 1.25rem + 1vw, 2rem); /* 24 → 32px */
-  --text-h3--line-height: 1.15;
-  --text-h3--letter-spacing: -0.02em;
+  --text-lead: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); /* 20 → 24px */
+  --text-lead--line-height: 1.4;
 
-  --text-lead: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem); /* 20 → 28px */
-  --text-lead--line-height: 1.35;
-  --text-lead--letter-spacing: -0.015em;
-
-  --text-body-lg: 1.125rem; /* 18px */
-  --text-body-lg--line-height: 1.65;
-  --text-body: 1rem; /* 16px */
-  --text-body--line-height: 1.65;
-  --text-small: 0.875rem; /* 14px */
-  --text-small--line-height: 1.55;
-  --text-meta: 0.75rem; /* 12px */
+  --text-body: 1.0625rem; /* 17px */
+  --text-body--line-height: 1.6;
+  --text-small: 0.9375rem; /* 15px */
+  --text-small--line-height: 1.5;
+  --text-meta: 0.8125rem; /* 13px */
   --text-meta--line-height: 1.4;
-  --text-meta--letter-spacing: 0.06em;
-  --text-micro: 0.6875rem; /* 11px */
-  --text-micro--line-height: 1.4;
-  --text-micro--letter-spacing: 0.08em;
 
-  /* ───────────── Spacing ─────────────
-   * Base unit is 4px (Tailwind `--spacing`), used on an 8px rhythm:
-   * prefer even steps — p-2 (8), p-4 (16), p-6 (24), p-8 (32), p-12 (48), p-16 (64)…
-   */
+  /* ───────────── Spacing ───────────── */
   --spacing: 0.25rem;
   --spacing-gutter: clamp(1rem, 0.25rem + 3.2vw, 3rem); /* page side margins: 16 → 48px */
-  --spacing-section: clamp(4rem, 2rem + 8vw, 10rem); /* between major sections: 64 → 160px */
-  --spacing-stack: clamp(2.5rem, 1.5rem + 3.5vw, 5rem); /* between blocks in a section: 40 → 80px */
-  --spacing-nav: 4rem; /* navigation bar height */
+  --spacing-section: clamp(4.5rem, 2.5rem + 6vw, 9rem); /* between major sections */
 
   /* ───────────── Layout ───────────── */
-  --container-reading: 45rem; /* 720px — long-form text */
-  --container-content: 80rem; /* 1280px — primary content */
-  --container-wide: 90rem; /* 1440px — full-bleed showcases */
-
-  /* ───────────── Shape ───────────── */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-
-  /* ───────────── Motion ───────────── */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-  --animate-rise: rise 600ms var(--ease-out) both;
-  --animate-fade: fade 500ms var(--ease-out) both;
-  --animate-draw: draw 900ms var(--ease-in-out) both;
-  /* Transform-only: headline stays fully opaque so it paints (and counts as LCP) immediately. */
-  --animate-lift: lift 600ms var(--ease-out) both;
-
-  @keyframes rise {
-    from {
-      transform: translateY(0.35em);
-      opacity: 0;
-    }
-  }
-  @keyframes lift {
-    from {
-      transform: translateY(0.18em);
-    }
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes draw {
-    from {
-      transform: scaleX(0);
-    }
-  }
+  --container-reading: 40rem; /* ≈ 65 characters of body text */
+  --container-content: 80rem; /* 1280px — the main frame */
 }
 
 :root {
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --duration-slow: 500ms;
-}
-
-/* Dark surfaces: remap semantic tokens so nested components adapt. */
-.theme-dark,
-.theme-charcoal {
-  --color-ink: var(--palette-ivory);
-  --color-ink-muted: var(--palette-muted-light);
-  --color-ink-subtle: var(--palette-muted-gray);
-  --color-accent-ink: var(--palette-rust-light);
-  --color-on-accent: var(--palette-deep-charcoal);
-  --color-line: var(--palette-graphite);
-  --color-line-strong: var(--palette-ivory);
-  --color-surface: var(--palette-charcoal);
-  color: var(--color-ink);
-  background-color: var(--color-background);
-}
-.theme-dark {
-  --color-background: var(--palette-deep-charcoal);
-}
-.theme-charcoal {
-  --color-background: var(--palette-charcoal);
-  --color-surface: var(--palette-deep-charcoal);
+  --duration-fast: 120ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

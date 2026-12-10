@@ -1,18 +1,28 @@
 /**
- * Exercises the case-study template and project components with fixture data
- * (the real content directory is empty).
+ * Exercises the project-page template and index components with fixture data, so
+ * optional fields (role, links, media) are covered even before real content has them.
  */
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { ProjectList } from '@/components/projects/ProjectList';
-import { SelectedWork } from '@/components/projects/SelectedWork';
+import { ProjectMedia } from '@/components/projects/ProjectMedia';
+import { ProjectRows } from '@/components/projects/ProjectRows';
 import { buildProjectIndex } from '@/lib/content';
 import { asModules, makeProject } from './fixtures';
 
 const fixtures = buildProjectIndex(
   asModules([
-    makeProject({ slug: 'first', title: 'First Project', order: 1, featured: true, githubUrl: 'https://github.com/example/first', role: 'Lead' }),
+    makeProject({
+      slug: 'first',
+      title: 'First Project',
+      order: 1,
+      featured: true,
+      githubUrl: 'https://github.com/example/first',
+      role: 'Lead developer',
+      coverImage: '/images/first.jpg',
+      coverImageAlt: 'The first project',
+      coverImagePosition: '30% 40%',
+    }),
     makeProject({ slug: 'second', title: 'Second Project', order: 2, status: 'in-progress' }),
   ]),
   [],
@@ -31,51 +41,54 @@ vi.mock('@/lib/content', async (importOriginal) => {
   };
 });
 
-describe('project components', () => {
-  it('renders the case-study template with metadata and generated neighbours', async () => {
+describe('project page', () => {
+  it('opens with title, description, role and lead media, and ends with Back to Work and next project', async () => {
     const { renderApp } = await import('./render');
     await renderApp('/projects/first/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('First Project');
-    expect(screen.getByText('Project 01')).toBeInTheDocument();
-    const details = screen.getByRole('complementary', { name: 'Project details' });
-    expect(within(details).getByText('Lead')).toBeInTheDocument();
-    expect(within(details).getByRole('link', { name: /source code/i })).toHaveAttribute('href', 'https://github.com/example/first');
+    expect(screen.getByText('Fixture description.')).toBeInTheDocument();
+    expect(screen.getByText('Lead developer')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /source code/i })).toHaveAttribute('href', 'https://github.com/example/first');
+    const img = screen.getByRole('img', { name: 'The first project' });
+    expect(img).toHaveAttribute('src', '/images/first.jpg');
 
     const pager = screen.getByRole('navigation', { name: 'Project navigation' });
-    expect(within(pager).getByRole('link', { name: /next project/i })).toHaveAttribute('href', '/projects/second/');
-    expect(within(pager).queryByRole('link', { name: /previous project/i })).toBeNull();
-    expect(within(pager).getByRole('link', { name: /back to all projects/i })).toHaveAttribute('href', '/projects/');
+    expect(within(pager).getByRole('link', { name: 'Back to Work' })).toHaveAttribute('href', '/projects/');
+    expect(within(pager).getByRole('link', { name: /next project: second project/i })).toHaveAttribute('href', '/projects/second/');
   });
 
-  it('lists projects as an index with status text (not colour alone)', () => {
+  it('wraps the next-project link from the last project to the first', async () => {
+    const { renderApp } = await import('./render');
+    await renderApp('/projects/second/');
+    const pager = screen.getByRole('navigation', { name: 'Project navigation' });
+    expect(within(pager).getByRole('link', { name: /next project: first project/i })).toHaveAttribute('href', '/projects/first/');
+    // No media and no role: nothing is invented.
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.queryByText('Role')).toBeNull();
+    expect(screen.getByText('In progress')).toBeInTheDocument();
+  });
+});
+
+describe('project components', () => {
+  it('lists projects as linked index rows', () => {
     render(
       <MemoryRouter>
-        <ProjectList projects={fixtures} />
+        <ProjectRows projects={fixtures} />
       </MemoryRouter>,
     );
-    const rows = screen.getAllByRole('listitem');
-    expect(rows).toHaveLength(2);
-    expect(within(rows[1]!).getByText('In progress')).toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/projects/first/', '/projects/second/']);
+    expect(links[0]).toHaveTextContent('First Project');
   });
 
-  it('shows featured projects as showcases with a link to the full index', () => {
-    render(
-      <MemoryRouter>
-        <SelectedWork featured={fixtures.filter((p) => p.featured)} totalPublished={2} number="01" />
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole('link', { name: 'First Project' })).toHaveAttribute('href', '/projects/first/');
-    expect(screen.getByRole('link', { name: /all projects \(02\)/i })).toBeInTheDocument();
-    expect(screen.queryByText('Case studies in preparation.')).toBeNull();
-  });
+  it('crops media with the configured focal point, and renders an empty frame only when asked', () => {
+    const { container, rerender } = render(<ProjectMedia project={fixtures[0]!} aspectRatio="3 / 2" />);
+    expect(container.querySelector('img')).toHaveStyle({ objectPosition: '30% 40%' });
 
-  it('keeps an empty state when projects exist but none are featured', () => {
-    render(
-      <MemoryRouter>
-        <SelectedWork featured={[]} totalPublished={2} number="01" />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText('Case studies in preparation.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /browse the project index/i })).toBeInTheDocument();
+    rerender(<ProjectMedia project={fixtures[1]!} />);
+    expect(container).toBeEmptyDOMElement();
+
+    rerender(<ProjectMedia project={fixtures[1]!} pendingLabel="Photo to come" />);
+    expect(screen.getByText('Photo to come')).toBeInTheDocument();
   });
 });

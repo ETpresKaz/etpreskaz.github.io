@@ -87,6 +87,7 @@ const PROJECT_KEYS = [
   'title',
   'subtitle',
   'description',
+  'intro',
   'category',
   'technologies',
   'year',
@@ -102,6 +103,7 @@ const PROJECT_KEYS = [
   'thumbnail',
   'coverImage',
   'coverImageAlt',
+  'coverImagePosition',
   'video',
   'demo',
   'heroMedia',
@@ -165,7 +167,7 @@ export function validateProject(
 
   optionalNumber(input, 'featuredOrder', where, issues);
   optionalNumber(input, 'order', where, issues);
-  for (const key of ['role', 'period', 'thumbnail', 'coverImage', 'coverImageAlt'] as const) {
+  for (const key of ['intro', 'role', 'period', 'thumbnail', 'coverImage', 'coverImageAlt', 'coverImagePosition'] as const) {
     optionalString(input, key, where, issues);
   }
   optionalUrl(input, 'githubUrl', where, issues);
@@ -216,6 +218,16 @@ export function validateProject(
       issues.push(`${where}: heroMedia is "video" but no "video" is set`);
     } else if (hero === 'demo' && !(isRecord(input.demo) && input.demo.enabled)) {
       issues.push(`${where}: heroMedia is "demo" but no enabled "demo" is set`);
+    }
+  }
+
+  // Drafts may keep TODO placeholders; a published project may not.
+  if (input.published !== false) {
+    for (const [key, value] of Object.entries(input)) {
+      const texts = typeof value === 'string' ? [value] : Array.isArray(value) ? value.filter((v) => typeof v === 'string') : [];
+      if (texts.some((t) => /\bTODO\b/.test(t))) {
+        issues.push(`${where}: "${key}" still contains a TODO placeholder — fill it in before publishing`);
+      }
     }
   }
 

@@ -12,11 +12,6 @@ export interface NavItem {
   href: string;
 }
 
-export interface MetaItem {
-  label: string;
-  value: string;
-}
-
 export interface SiteConfig {
   name: string;
   shortName: string;
@@ -32,7 +27,6 @@ export interface SiteConfig {
   resume: { enabled: boolean; file: string };
   seo: { defaultImage: string; twitterHandle: string; locale: string };
   navigation: NavItem[];
-  heroMeta: MetaItem[];
 }
 
 export const siteConfig: SiteConfig = {
@@ -80,21 +74,10 @@ export const siteConfig: SiteConfig = {
     locale: 'en_US',
   },
 
+  /** Header links, left to right. Experience is linked from the homepage and About page. */
   navigation: [
     { label: 'Work', href: '/projects/' },
     { label: 'About', href: '/about/' },
-    { label: 'Experience', href: '/experience/' },
     { label: 'Contact', href: '/contact/' },
-  ],
-
-  /**
-   * Metadata row beneath the homepage hero. Edit freely — add a
-   * `{ label: 'Currently', value: '…' }` entry for temporary status.
-   */
-  heroMeta: [
-    { label: 'Based in', value: 'West Lafayette, IN' },
-    { label: 'Studying', value: 'Computer Science' },
-    { label: 'Focus', value: 'Software Engineering / AI / Robotics' },
-    { label: 'Coordinates', value: '40.4237° N, 86.9212° W' },
   ],
 };

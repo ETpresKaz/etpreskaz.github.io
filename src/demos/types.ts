@@ -19,6 +19,14 @@ export interface DemoDefinition {
   /** CSS aspect-ratio of the stage. Default '16 / 9'. */
   aspectRatio?: string;
   /**
+   * 'stage' (default): the demo fills a fixed-ratio box.
+   * 'flow': the demo lays itself out (e.g. a viewport with controls underneath);
+   * the fixed-ratio box is used only for the fallback.
+   */
+  layout?: 'stage' | 'flow';
+  /** Extra classes for the fallback box in 'flow' layout (e.g. responsive aspect ratios). */
+  fallbackClassName?: string;
+  /**
    * 'visible' (default): load when scrolled near the viewport.
    * 'click': show a launch button first — best for heavy WebGL scenes.
    */

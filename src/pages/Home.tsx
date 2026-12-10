@@ -1,159 +1,223 @@
-import { ContactCta } from '@/components/content/ContactCta';
-import { ExperienceTimeline } from '@/components/content/ExperienceTimeline';
-import { Divider } from '@/components/layout/Divider';
+import { useState } from 'react';
+import { Link } from 'react-router';
 import { PageContainer } from '@/components/layout/PageContainer';
-import { Section } from '@/components/layout/Section';
-import { SectionHeader } from '@/components/layout/SectionHeader';
-import { SelectedWork } from '@/components/projects/SelectedWork';
-import { AccentPeriod } from '@/components/ui/AccentPeriod';
-import { Button } from '@/components/ui/Button';
-import { HeroShader } from '@/components/ui/HeroShader';
-import { Reveal } from '@/components/ui/Reveal';
-import { TextLink } from '@/components/ui/TextLink';
-import { siteConfig } from '@/config/site';
+import { ProjectMedia } from '@/components/projects/ProjectMedia';
+import { ProjectRows } from '@/components/projects/ProjectRows';
 import { aboutContent } from '@/content/pages/about';
 import { homeContent } from '@/content/pages/home';
-import { experience, getFeaturedProjects, projects } from '@/lib/content';
+import { projects } from '@/lib/content';
 import { websiteJsonLd } from '@/lib/head';
 import { paths } from '@/lib/paths';
 import { Seo } from '@/lib/seo';
-import { cn, padNumber } from '@/lib/utils';
+import { cn, withBase } from '@/lib/utils';
+import type { ProjectEntry } from '@/types/content';
+
+type Side = 'left' | 'right';
+
+/*
+ * The homepage is one continuous cobalt line. It drops from the introduction into the
+ * portrait (right), then zigzags down through each project's photo, alternating
+ * left and right.
+ *
+ * Every row below is a full-width 12-column grid, so columns line up from row to row.
+ * A photo on the right spans columns 7–12 (3–12 on phones); one on the left spans 1–6
+ * (1–10 on phones). The line leaves and enters photos at the start of column 4 on the
+ * left and the end of column 9 on the right, both well inside the photo.
+ */
+const row = 'grid grid-cols-12 gap-x-4 lg:gap-x-6';
+const photoCols: Record<Side, string> = {
+  right: 'col-[3/13] lg:col-[7/13]',
+  left: 'col-[1/11] lg:col-[1/7]',
+};
+const textCols: Record<Side, string> = {
+  right: 'col-[3/13] lg:col-[1/6] lg:row-start-1',
+  left: 'col-[1/11] lg:col-[8/13] lg:row-start-1',
+};
 
 export default function Home() {
-  const featured = getFeaturedProjects();
-  const hasExperience = experience.length > 0;
-  // Section numbers follow the order of the sections that actually render.
-  const [work, about, exp] = ['01', '02', '03'];
-  const contact = padNumber(hasExperience ? 4 : 3);
+  const sequence = homeContent.sequence
+    .map((slug) => projects.find((p) => p.slug === slug))
+    .filter((p): p is ProjectEntry => Boolean(p));
+  const rest = projects.filter((p) => !sequence.includes(p));
 
   return (
     <>
       <Seo path={paths.home} jsonLd={websiteJsonLd()} />
-      <Hero />
+      <Opening />
 
-      <Section id="work" labelledBy="work-title">
-        <SelectedWork featured={featured} totalPublished={projects.length} number={work} />
-      </Section>
-
-      <Section labelledBy="about-title" spacing="none" className="pb-section">
-        <Reveal>
-          <AboutPreview number={about} />
-        </Reveal>
-      </Section>
-
-      {hasExperience && (
-        <Section labelledBy="experience-title" spacing="none" className="pb-section">
-          <Reveal>
-            <SectionHeader
-              id="experience-title"
-              number={exp}
-              title={homeContent.experiencePreview.title}
-              action={
-                <TextLink href={paths.experience} arrow="e">
-                  {homeContent.experiencePreview.linkLabel}
-                </TextLink>
-              }
-            />
-            <ExperienceTimeline entries={experience} compact limit={3} />
-          </Reveal>
-        </Section>
+      {sequence.length > 0 && (
+        <section aria-labelledby="projects-title">
+          <PageContainer>
+            <h2 id="projects-title" className="sr-only">
+              Projects
+            </h2>
+            {sequence.map((project, i) => {
+              // The portrait is on the right, so the first project is on the left.
+              const side: Side = i % 2 === 0 ? 'left' : 'right';
+              return (
+                <article key={project.slug} aria-labelledby={`${project.slug}-title`}>
+                  <Connector from={side === 'left' ? 'right' : 'left'} />
+                  <ProjectStop project={project} side={side} />
+                </article>
+              );
+            })}
+          </PageContainer>
+        </section>
       )}
 
-      <ContactCta number={contact} />
+      {rest.length > 0 && (
+        <section aria-labelledby="more-work-title" className="mt-section">
+          <PageContainer>
+            <h2 id="more-work-title" className="sr-only">
+              More projects
+            </h2>
+            <ProjectRows projects={rest} />
+          </PageContainer>
+        </section>
+      )}
+
+      <div className="mb-section" />
     </>
   );
 }
 
-function Hero() {
-  const { hero } = homeContent;
-  const last = hero.headline.length - 1;
+/**
+ * The opening: the name on two staggered lines, the introduction in the pocket beside
+ * the surname, and the line that drops from the introduction into the portrait.
+ *
+ * Desktop: the line runs down the gutter left of the surname, then right into the
+ * portrait's left edge. Phones: it runs down the introduction's left edge, then right
+ * and down into the portrait's top.
+ */
+function Opening() {
+  const { name, intro } = homeContent.hero;
+  // Pulls an element up so its top meets the surname's cap height.
+  const besideSurname = 'lg:mt-[calc(var(--name-size)*-0.7)]';
 
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      {/* Phones and portrait tablets: a band above the headline. Desktop: the field wraps around it. */}
-      <HeroShader className="absolute inset-x-0 top-0 -z-10 h-[30%] w-full [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] lg:h-[78%] lg:[mask-image:none]" />
-      <PageContainer className="flex min-h-[calc(100svh-var(--spacing-nav))] flex-col pt-8 pb-8 md:pt-12">
-        <div className="flex items-center justify-between gap-6 animate-fade">
-          <p className="-mx-2 flex items-center gap-3 bg-background px-2 py-1 font-mono text-meta uppercase text-ink">
-            <span aria-hidden="true" className="inline-block size-1.5 bg-accent" />
-            {hero.eyebrow}
-          </p>
-          <p className="-mx-2 hidden bg-background px-2 py-1 font-mono text-meta uppercase text-ink sm:block">
-            Engineering portfolio
-          </p>
-        </div>
+    <section className="hero" aria-labelledby="hero-title">
+      <PageContainer>
+        <div className={`${row} lg:grid-rows-[auto_auto]`}>
+          <h1
+            id="hero-title"
+            className="col-span-12 font-display leading-[0.8] font-semibold whitespace-nowrap uppercase [font-size:var(--name-size)]"
+          >
+            <span className="block">{name[0]}</span>{' '}
+            <span className="block pl-(--step)">{name[1]}</span>
+          </h1>
 
-        <h1
-          id="hero-title"
-          className="mt-auto pt-16 pb-10 font-display text-display font-medium uppercase md:pt-24 md:pb-14"
-        >
-          {hero.headline.map((line, i) => (
-            <span
-              key={line}
-              className={cn('block animate-lift', i === 1 && 'md:pl-[16.666%]')}
-              style={{ animationDelay: `${i * 70}ms` }}
-            >
-              {i === last ? <AccentPeriod text={line} /> : line}
-            </span>
-          ))}
-        </h1>
-
-        <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8 animate-fade [animation-delay:200ms]">
-          <div className="col-span-12 flex flex-col gap-1 text-body-lg md:col-span-7 lg:col-span-6">
-            {hero.supporting.map((line, i) => (
-              <p key={line} className={i === 0 ? 'text-ink' : 'text-ink-muted'}>
-                {line}
-              </p>
-            ))}
+          <div
+            className={`col-span-12 mt-6 border-l-[3px] border-cobalt pb-8 pl-[calc(var(--step)-3px)] lg:col-[1/4] lg:row-start-2 lg:border-0 lg:p-0 lg:pr-4 ${besideSurname}`}
+          >
+            <p className="max-w-[34ch] text-body lg:text-small xl:text-body">
+              {intro.map((line) => (
+                <span key={line} className="block text-balance">
+                  {line}
+                </span>
+              ))}
+            </p>
           </div>
-          <div className="col-span-12 md:col-span-5 md:justify-self-end lg:col-span-4 lg:col-start-9">
-            <Button href={hero.cta.href} size="lg" arrow="se" className="w-full sm:w-auto sm:min-w-72">
-              {hero.cta.label}
-            </Button>
-          </div>
+
+          {/*
+           * Desktop line: from the surname's cap height down to 40% of the way into the
+           * portrait, then right into its edge. The portrait is six columns wide
+           * (W = (frame − 1.5rem) / 2) at 4:5, sits 3rem below the surname, so 40% of its
+           * height is W / 2 = (frame − 1.5rem) / 4.
+           */}
+          <div
+            aria-hidden="true"
+            className={`hidden self-start border-b-[3px] border-l-[3px] border-cobalt lg:col-[4/7] lg:row-start-2 lg:-mr-6 lg:-ml-3 lg:block lg:h-[calc(var(--name-size)*0.7+3rem+(var(--frame)-1.5rem)/4)] ${besideSurname}`}
+          />
+          <Connector from="edge" className="col-span-12 lg:hidden" />
+
+          <Portrait className={`${photoCols.right} lg:row-start-2 lg:mt-12`} />
         </div>
-
-        <Divider strong draw className="mt-10 md:mt-14" />
-
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 pt-5 animate-fade [animation-delay:300ms] md:grid-cols-4">
-          {siteConfig.heroMeta.map((item) => (
-            <div key={item.label} className="flex flex-col gap-1">
-              <dt className="font-mono text-micro uppercase text-ink-muted">{item.label}</dt>
-              <dd className="font-mono text-meta text-ink">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
       </PageContainer>
     </section>
   );
 }
 
-function AboutPreview({ number }: { number: string }) {
-  const { intro, interests } = aboutContent;
+/**
+ * The photo of you. Hovering over it (or tapping it on a phone) fades the photo out to
+ * show the About text underneath. Longer text scrolls inside the frame.
+ */
+function Portrait({ className }: { className?: string }) {
+  const [revealed, setRevealed] = useState(false);
+  const { photo, intro, biography } = aboutContent;
+  const hidePhoto = cn(
+    'group-hover:pointer-events-none group-hover:opacity-0 group-has-[a:focus-visible]:opacity-0',
+    revealed && 'pointer-events-none opacity-0',
+  );
+
   return (
-    <>
-      <SectionHeader id="about-title" number={number} title={homeContent.aboutPreview.title} />
-      <div className="grid grid-cols-12 gap-x-6 gap-y-12">
-        <div className="col-span-12 flex flex-col gap-8 md:col-span-10 md:col-start-3 lg:col-span-6 lg:col-start-3">
-          <p className="font-display text-h3 font-normal text-ink">{intro}</p>
-          <TextLink href={paths.about} arrow="e" className="w-fit text-small font-medium uppercase tracking-[0.08em]">
-            {homeContent.aboutPreview.linkLabel}
-          </TextLink>
-        </div>
-        {interests.length > 0 && (
-          <div className="col-span-12 md:col-span-10 md:col-start-3 lg:col-span-3 lg:col-start-10">
-            <p className="label mb-4">Interests</p>
-            <ol className="border-b border-line">
-              {interests.map((interest, i) => (
-                <li key={interest} className="flex items-baseline justify-between border-t border-line py-3 text-body">
-                  <span>{interest}</span>
-                  <span className="font-mono text-micro text-ink-muted">{padNumber(i + 1)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
+    <div className={cn('group relative aspect-[4/5] overflow-hidden bg-ink text-paper', className)}>
+      <div id="portrait-about" className="flex h-full flex-col justify-end-safe gap-3 overflow-y-auto p-5 text-small sm:gap-4 sm:p-8 sm:text-body lg:text-small xl:text-body">
+        <p className="text-body sm:text-lead">{intro}</p>
+        {biography.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        <p className="mt-2">
+          <Link to={paths.about} className="link font-medium focus-visible:outline-paper">
+            {homeContent.portrait.linkLabel}
+          </Link>
+        </p>
       </div>
-    </>
+
+      {photo && (
+        <button
+          type="button"
+          onClick={() => setRevealed((r) => !r)}
+          aria-expanded={revealed}
+          aria-controls="portrait-about"
+          className={cn('absolute inset-0 cursor-default transition-opacity duration-300', hidePhoto)}
+        >
+          <img
+            src={withBase(photo.src)}
+            alt={photo.alt}
+            fetchPriority="high"
+            decoding="async"
+            className="size-full object-cover object-[50%_25%]"
+          />
+          <span className="sr-only">{revealed ? 'Show photo' : 'Show about me'}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ProjectStop({ project, side }: { project: ProjectEntry; side: Side }) {
+  return (
+    <div className={`${row} gap-y-5`}>
+      <div className={cn(photoCols[side], 'lg:row-start-1')}>
+        <ProjectMedia project={project} aspectRatio="3 / 2" pendingLabel={homeContent.project.mediaPending} />
+      </div>
+      <div className={cn(textCols[side], 'lg:self-end')}>
+        <h3 id={`${project.slug}-title`} className="font-display text-h2 uppercase">
+          {project.title}
+        </h3>
+        <p className="mt-3 max-w-[36ch] text-body">{project.description}</p>
+        <Link to={paths.project(project.slug)} className="link mt-5 inline-block text-body font-medium">
+          {homeContent.project.linkLabel}
+          <span className="sr-only">: {project.title}</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One step of the line: down from the photo above, across, and down into the photo
+ * below. `from` is where the line comes from: a photo on the left or right, or the
+ * frame's left edge (the introduction's rule on phones).
+ */
+function Connector({ from, className }: { from: Side | 'edge'; className?: string }) {
+  const fromRight = from === 'right';
+  return (
+    <div aria-hidden="true" className={cn(row, 'h-14 lg:h-24', className)}>
+      <div className={cn('flex flex-col', from === 'edge' ? 'col-[1/10]' : 'col-[4/10]')}>
+        <div className={cn('flex-1 border-b-[3px] border-cobalt', fromRight ? 'border-r-[3px]' : 'border-l-[3px]')} />
+        <div className={cn('-mt-[3px] flex-1 border-cobalt', fromRight ? 'border-l-[3px]' : 'border-r-[3px]')} />
+      </div>
+    </div>
   );
 }
