@@ -88,6 +88,7 @@ const PROJECT_KEYS = [
   'subtitle',
   'description',
   'intro',
+  'summary',
   'category',
   'technologies',
   'year',
@@ -167,7 +168,7 @@ export function validateProject(
 
   optionalNumber(input, 'featuredOrder', where, issues);
   optionalNumber(input, 'order', where, issues);
-  for (const key of ['intro', 'role', 'period', 'thumbnail', 'coverImage', 'coverImageAlt', 'coverImagePosition'] as const) {
+  for (const key of ['intro', 'summary', 'role', 'period', 'thumbnail', 'coverImage', 'coverImageAlt', 'coverImagePosition'] as const) {
     optionalString(input, key, where, issues);
   }
   optionalUrl(input, 'githubUrl', where, issues);

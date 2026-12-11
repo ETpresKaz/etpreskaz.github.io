@@ -1,0 +1,34 @@
+import home from './screenshot-home.png';
+import food from './screenshot-food.png';
+import money from './screenshot-money.png';
+
+## What it does
+
+Living with roommates means a steady stream of small coordination: who paid for groceries, whose turn it is to take out the trash, what's for dinner. lei gives each household one place for all of it:
+
+- **Money** — split expenses and see who owes whom, then settle up.
+- **Chores** — rotate chores so everyone takes their turn.
+- **Lists** — share grocery lists the whole household can add to.
+- **Food** — plan meals together, including voting on next week's dinners.
+
+<Figures>
+  <Figure
+    src={home}
+    alt="The lei home screen for a household at 12 Elm St. It shows the roommates Maya, Sam and Jordan around a Mark private button for your room, a Needs you list with what you owe Maya and Sam and a prompt to rank next week's dinners, no chores due, and tonight's dinner, above tabs for Home, Lists, Food, Money and Chores."
+    caption="Home gathers what needs your attention today."
+  />
+  <Figure
+    src={food}
+    alt="The lei Food screen. Tonight's dinner is San Francisco garlic noodles, with Sam cooking for four. Below, a vote on next week's dinners closes Sunday at 3:00 PM, with Maya and Sam ranked and a Rank 4 batches button, then this week's theme, Chicken week."
+    caption="Food plans who cooks what, and the house votes on next week's dinners."
+  />
+  <Figure
+    src={money}
+    alt="The lei Money screen. You owe Maya $6.50 and Sam $17.15, each with a See the math link, above a Log expense button, a monthly total of $521.80 with your share of $133.65, an Add bill button, and a list of expenses such as paper towels and dish soap, a farmers market trip and a Costco run, each with your share."
+    caption="Money keeps a running balance with each roommate and the math behind it."
+  />
+</Figures>
+
+## How it’s built
+
+The iOS frontend is built with React Native, Expo and TypeScript, with Expo Router for file-based navigation. Supabase provides the PostgreSQL database and authentication, with Sign in with Apple and row-level security to scope data access to each household. A separate Node.js API deployed on Vercel handles server-side operations such as AI-assisted recipe import.

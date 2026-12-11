@@ -55,13 +55,13 @@ function CaseStudy({ project }: { project: ProjectEntry }) {
     <dl className="grid w-fit grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-small">
       {facts.map((f) => (
         <div key={f.label} className="contents">
-          <dt className="text-muted">{f.label}</dt>
+          <dt className="text-cobalt">{f.label}</dt>
           <dd>{f.value}</dd>
         </div>
       ))}
       {links.length > 0 && (
         <div className="contents">
-          <dt className="text-muted">Links</dt>
+          <dt className="text-cobalt">Links</dt>
           <dd className="flex flex-wrap gap-x-4">
             {links.map((l) => (
               <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link">

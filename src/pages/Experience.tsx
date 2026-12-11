@@ -26,7 +26,7 @@ export default function Experience() {
             </a>
           )}
         </div>
-        <ol className="mt-10 border-t border-ink md:mt-14">
+        <ol className="mt-10 border-t-[3px] border-cobalt md:mt-14">
           {experience.map((entry) => (
             <ExperienceEntry key={entry.id} entry={entry} />
           ))}

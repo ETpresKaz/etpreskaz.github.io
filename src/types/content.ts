@@ -23,6 +23,11 @@ export interface Project {
   description: string;
   /** Longer opening shown under the title on the project page. Defaults to `description`. */
   intro?: string;
+  /**
+   * A few sentences revealed over the cover image when someone hovers over it (or taps
+   * it on a phone) on the homepage and Work page.
+   */
+  summary?: string;
 
   /** Discipline, e.g. "Robotics". Free text. */
   category: string;

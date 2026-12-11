@@ -24,7 +24,7 @@ export default function Projects() {
         {projects.length === 0 ? (
           <p className="mt-10 max-w-[50ch] text-lead">{projectsContent.empty}</p>
         ) : (
-          <ol className="mt-10 border-t border-ink md:mt-14" aria-label="Projects">
+          <ol className="mt-10 border-t-[3px] border-cobalt md:mt-14" aria-label="Projects">
             {projects.map((project) => (
               <WorkEntry key={project.slug} project={project} showYear={showYears} />
             ))}
@@ -44,12 +44,12 @@ function WorkEntry({ project, showYear }: { project: ProjectEntry; showYear: boo
   const meta = [showYear && String(project.year), project.status !== 'completed' && STATUS_LABELS[project.status]].filter(Boolean);
 
   return (
-    <li className="grid gap-x-6 gap-y-5 border-b border-rule py-8 md:grid-cols-12 md:py-10">
+    <li className="scroll-reveal grid gap-x-6 gap-y-5 border-b border-rule py-8 md:grid-cols-12 md:py-10">
       <div className={cn('flex flex-col gap-3', media ? 'md:col-span-4' : 'md:col-span-6')}>
         <h2 className="font-display text-h2 uppercase">
           <Link
             to={paths.project(project.slug)}
-            className="decoration-2 underline-offset-[0.1em] transition-[color] hover:text-cobalt hover:underline focus-visible:text-cobalt focus-visible:underline"
+            className="text-cobalt decoration-2 underline-offset-[0.1em] transition-[color] hover:text-ink hover:underline focus-visible:text-ink focus-visible:underline"
           >
             {project.title}
           </Link>
@@ -59,7 +59,7 @@ function WorkEntry({ project, showYear }: { project: ProjectEntry; showYear: boo
 
       {media ? (
         <div className="md:col-span-7 md:col-start-6 md:justify-self-end">
-          <ProjectMedia project={project} preferThumbnail />
+          <ProjectMedia project={project} preferThumbnail revealSummary />
         </div>
       ) : (
         <div className="md:col-span-6 md:pt-2">

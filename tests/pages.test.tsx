@@ -4,8 +4,8 @@ import { projects } from '@/lib/content';
 import { renderApp } from './render';
 
 describe('pages with the real content', () => {
-  it('publishes the four projects in order, FriendHand featured', () => {
-    expect(projects.map((p) => p.title)).toEqual(['FriendHand', 'Orbital Simulator', 'NASA SUITS', 'Checkpoint']);
+  it('publishes the five projects in order, FriendHand featured', () => {
+    expect(projects.map((p) => p.title)).toEqual(['lei', 'FriendHand', 'Orbital Simulator', 'NASA SUITS', 'Checkpoint']);
     expect(projects.filter((p) => p.featured).map((p) => p.slug)).toEqual(['friendhand']);
   });
 
@@ -29,10 +29,11 @@ describe('pages with the real content', () => {
 
     // Then the projects the line runs through, in the chosen order.
     const stops = within(screen.getByRole('region', { name: 'Projects' })).getAllByRole('heading', { level: 3 });
-    expect(stops.map((h) => h.textContent)).toEqual(['Checkpoint', 'FriendHand', 'Orbital Simulator', 'NASA SUITS']);
+    expect(stops.map((h) => h.textContent)).toEqual(['lei', 'Checkpoint', 'FriendHand', 'Orbital Simulator', 'NASA SUITS']);
     expect(screen.getByRole('link', { name: 'View project: Checkpoint' })).toHaveAttribute('href', '/projects/checkpoint/');
-    // Only the simulator has a picture so far; the rest show an honest empty frame.
-    expect(screen.getByRole('img', { name: /A frame from the simulator/ })).toBeInTheDocument();
+    // Only the simulator and lei have pictures so far; the rest show an empty frame.
+    expect(screen.getByRole('img', { name: /mid-flight to the Moon/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /The lei logo/ })).toBeInTheDocument();
     expect(screen.getAllByText('Photo to come')).toHaveLength(3);
     expect(container.querySelector('canvas')).toBeNull();
     // Every project is in the sequence, so there are no leftover rows.
@@ -50,6 +51,7 @@ describe('pages with the real content', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Work');
     const list = screen.getByRole('list', { name: 'Projects' });
     expect(within(list).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'lei',
       'FriendHand',
       'Orbital Simulator',
       'NASA SUITS',
@@ -59,31 +61,39 @@ describe('pages with the real content', () => {
     expect(within(list).queryByText('2026')).toBeNull();
   });
 
-  it('leads the Orbital Simulator page with the demo and a GitHub link that survives without it', async () => {
+  it('leads the Orbital Simulator page with the cover image while the demo is off', async () => {
     const { container } = await renderApp('/projects/orbital-simulator/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Orbital Simulator');
-    expect(screen.getByText(/shown here as a browser companion that runs the same orbital physics/)).toBeInTheDocument();
-    // The demo stage is present (its code loads in the browser; jsdom shows the fallback).
-    const stage = screen.getByRole('region', { name: 'Interactive demonstration: Orbital simulator' });
-    const link = screen.getByRole('link', { name: /View original project on GitHub/ });
-    expect(link).toHaveAttribute('href', 'https://github.com/ETpresKaz/CS-193-PROJECT');
-    // The link sits directly after the demo, outside it.
-    expect(stage.contains(link)).toBe(false);
-    expect(stage.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText(/a transfer planner and an autopilot that flies to the Moon and back/)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Interactive demonstration/ })).toBeNull();
+    expect(screen.getByRole('img', { name: /mid-flight to the Moon/ })).toBeInTheDocument();
     expect(container.querySelector('a[href="https://github.com/ETpresKaz/CS-193-PROJECT"][rel="noopener noreferrer"]')).not.toBeNull();
   });
 
-  it('explains Checkpoint with the intro and an example, still in progress', async () => {
+  it('reveals the Orbital Simulator summary from its homepage image', async () => {
+    await renderApp('/');
+    const toggle = screen.getByRole('img', { name: /mid-flight to the Moon/ }).closest('button')!;
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText(/stepped forward with velocity Verlet/)).toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('explains Checkpoint with the intro, the screenshots and the stack, still in progress', async () => {
     await renderApp('/projects/checkpoint/');
-    expect(screen.getByText(/Checkpoint is a social accountability platform I’m building to help people follow through on commitments\./)).toBeInTheDocument();
-    expect(await screen.findByText(/Say you want to work on a side project three nights this week\./)).toBeInTheDocument();
+    expect(screen.getByText(/Checkpoint is a social accountability app for iPhone that helps people build habits and stick to personal goals\./)).toBeInTheDocument();
+    expect(await screen.findByText(/one photo check-in per goal each day\. Friends can review/)).toBeInTheDocument();
     expect(screen.getByText('In progress')).toBeInTheDocument();
-    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getAllByRole('img').map((i) => i.getAttribute('alt'))).toEqual([
+      expect.stringMatching(/^The Checkpoint welcome screen/),
+      expect.stringMatching(/^The New Goal screen/),
+      expect.stringMatching(/^The Checkpoint home screen/),
+    ]);
   });
 
   it('renders About with the bio, the portrait and linked current work', async () => {
     await renderApp('/about/');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engineer. Builder. Student.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Who is Ethan Kazenske?');
     expect(screen.getByText(/focused on building software products and exploring intelligent systems/)).toBeInTheDocument();
     expect(screen.getAllByRole('img').map((i) => i.getAttribute('alt'))).toEqual([
       'Ethan Kazenske in a navy suit and plaid tie, smiling on a stone balcony.',

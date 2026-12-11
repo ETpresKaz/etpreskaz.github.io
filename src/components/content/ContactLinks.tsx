@@ -44,7 +44,7 @@ export function ContactLinks({ include, className }: ContactLinksProps) {
   if (!channels.length) return null;
 
   return (
-    <ul className={cn('border-t border-ink', className)}>
+    <ul className={cn('border-t-[3px] border-cobalt', className)}>
       {channels.map((c) => (
         <li key={c.id} className="border-b border-rule">
           <a

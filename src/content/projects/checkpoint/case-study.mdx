@@ -1,3 +1,35 @@
-## An example
+import welcome from './screenshot-welcome.png';
+import newGoal from './screenshot-new-goal.png';
+import home from './screenshot-home.png';
 
-Say you want to work on a side project three nights this week. You tell a friend what you’re aiming for, then check in during the week about what you got done and where you got stuck.
+## What it does
+
+You set a goal and log your progress with one photo check-in per goal each day. Friends can review eligible check-ins and approve or reject them. Approved check-ins count toward verified streaks, and a goal calendar lets you look back at your progress.
+
+Each goal can be public, friends-only, or private. A chronological feed lets you keep up with activity you have access to, and you can discover people, follow them, or send friend requests. The app also includes notifications for social activity and tools to report content or block accounts.
+
+<Figures>
+  <Figure
+    src={welcome}
+    alt="The Checkpoint welcome screen: a grid of green squares filling in toward a checkmark, the Checkpoint logo, the line Show up. Prove it. Keep going., and buttons to get started or log in."
+    caption="Set daily goals, check in with a photo, and let friends verify your streak."
+  />
+  <Figure
+    src={newGoal}
+    alt="The New Goal screen with the goal Go on a run and the description Run 5 miles at an 8 minute pace. Under Who can see it, Public is selected over Friends only and Only me, and a Start today switch is on."
+    caption="Each goal can be public, friends-only, or private."
+  />
+  <Figure
+    src={home}
+    alt="The Checkpoint home screen greeting Ethan Kazenske, with an empty state for goals and a quiet feed with a Find Friends button, above tabs for Home, Goals, Friends and Profile."
+    caption="Home is where you check in each day and follow your friends' activity."
+  />
+</Figures>
+
+## How it’s built
+
+The native client uses Swift and SwiftUI for iOS 17+, with MVVM, URLSession for networking, and Keychain for token storage.
+
+The REST API runs on Java 25 and Spring Boot 4.1, with Spring MVC for endpoints and Spring Security for authentication using BCrypt, short-lived JWTs, and rotating refresh tokens. Spring Data JPA and Hibernate connect to PostgreSQL 16, and Flyway manages schema migrations.
+
+Photos are stored on local disk in development or in Amazon S3 or Cloudflare R2 in production, with access controlled through expiring signed URLs.

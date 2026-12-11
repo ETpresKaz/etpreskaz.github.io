@@ -10,12 +10,16 @@ export default defineProject({
   id: 'checkpoint',
   slug: 'checkpoint',
   title: 'Checkpoint',
-  subtitle: 'Building a social accountability platform.',
-  description: 'A social accountability platform for following through on commitments.',
+  subtitle: 'Building a social accountability app.',
+  description:
+    'A social accountability app for iPhone that helps people build habits and stick to personal goals, with daily photo check-ins that friends verify.',
   intro:
-    'Checkpoint is a social accountability platform I’m building to help people follow through on commitments. The idea is simple: decide what you want to do, share it with someone who can hold you to it, and check in as you make progress.',
+    'Checkpoint is a social accountability app for iPhone that helps people build habits and stick to personal goals. You set a goal and log your progress with one photo check-in per goal each day, and friends approve or reject them to build verified streaks.',
+  /* Shown over the cover image when someone hovers over it on the homepage and Work page. */
+  summary:
+    'Set a goal and check in with one photo a day. Friends review your check-ins, approved ones build verified streaks, and a goal calendar shows how far you’ve come.',
   category: 'Software',
-  technologies: [],
+  technologies: ['Swift', 'SwiftUI', 'Java', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Amazon S3', 'Cloudflare R2'],
   year: 2026,
   status: 'in-progress',
   featured: false,

@@ -10,12 +10,12 @@ import { cn, withBase } from '@/lib/utils';
  */
 export const mdxComponents: MDXComponents = {
   h2: ({ children, ...props }) => (
-    <h2 className="mt-20 mb-5 font-display text-h2 uppercase first:mt-0" {...props}>
+    <h2 className="mt-20 mb-5 font-display text-h2 text-cobalt uppercase first:mt-0" {...props}>
       {children}
     </h2>
   ),
   h3: ({ children, ...props }) => (
-    <h3 className="mt-12 mb-3 font-display text-h3 uppercase" {...props}>
+    <h3 className="mt-12 mb-3 font-display text-h3 text-cobalt uppercase" {...props}>
       {children}
     </h3>
   ),
@@ -26,8 +26,8 @@ export const mdxComponents: MDXComponents = {
   ),
   p: (props) => <p className="my-5 text-body" {...props} />,
   a: ({ href = '', ...props }) => <SmartLink href={href} className="link" {...props} />,
-  ul: (props) => <ul className="my-5 flex list-disc flex-col gap-2 pl-5 text-body marker:text-muted" {...props} />,
-  ol: (props) => <ol className="my-5 flex list-decimal flex-col gap-2 pl-5 text-body marker:text-muted" {...props} />,
+  ul: (props) => <ul className="my-5 flex list-disc flex-col gap-2 pl-5 text-body marker:text-cobalt" {...props} />,
+  ol: (props) => <ol className="my-5 flex list-decimal flex-col gap-2 pl-5 text-body marker:text-cobalt" {...props} />,
   blockquote: (props) => <blockquote className="my-10 border-l-[3px] border-cobalt pl-6 text-lead" {...props} />,
   hr: () => <hr aria-hidden="true" className="my-16 border-rule" />,
   code: (props: ComponentPropsWithoutRef<'code'>) => (
@@ -74,7 +74,7 @@ export function Figure({
   wide?: boolean;
 }) {
   return (
-    <figure className={cn('my-12', wide && 'lg:w-[calc(100%+20rem)] lg:max-w-[calc(100vw-2*var(--spacing-gutter))]')}>
+    <figure className={cn('scroll-reveal my-12', wide && 'lg:w-[calc(100%+20rem)] lg:max-w-[calc(100vw-2*var(--spacing-gutter))]')}>
       <img
         src={withBase(src)}
         alt={alt}
@@ -98,7 +98,7 @@ export function Figure({
  */
 export function Figures({ children }: { children: ReactNode }) {
   return (
-    <div className="my-12 grid gap-6 sm:auto-cols-fr sm:grid-flow-col lg:w-[calc(100%+20rem)] lg:max-w-[calc(100vw-2*var(--spacing-gutter))] [&>figure]:my-0">
+    <div className="scroll-reveal my-12 grid gap-6 sm:auto-cols-fr sm:grid-flow-col lg:w-[calc(100%+20rem)] lg:max-w-[calc(100vw-2*var(--spacing-gutter))] [&>figure]:my-0">
       {children}
     </div>
   );

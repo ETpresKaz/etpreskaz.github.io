@@ -19,13 +19,13 @@ const rowClass = 'grid gap-x-6 gap-y-1.5 py-5 md:grid-cols-12 md:items-baseline 
  */
 export function IndexRows({ rows, className }: { rows: readonly IndexRow[]; className?: string }) {
   return (
-    <ul className={`border-t border-ink ${className ?? ''}`}>
+    <ul className={`border-t-[3px] border-cobalt ${className ?? ''}`}>
       {rows.map((row) => (
-        <li key={row.title} className="border-b border-rule">
+        <li key={row.title} className="scroll-reveal border-b border-rule">
           {row.href ? (
             <Link to={row.href} className={`group ${rowClass} focus-visible:outline-offset-2`}>
               <span
-                className={`${titleClass} decoration-2 underline-offset-[0.1em] transition-[color] group-hover:text-cobalt group-hover:underline group-focus-visible:text-cobalt group-focus-visible:underline`}
+                className={`${titleClass} decoration-2 underline-offset-[0.1em] text-cobalt transition-[color] group-hover:text-ink group-hover:underline group-focus-visible:text-ink group-focus-visible:underline`}
               >
                 {row.title}
               </span>

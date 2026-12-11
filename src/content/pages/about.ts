@@ -25,7 +25,7 @@ export interface AboutContent {
  */
 export const aboutContent: AboutContent = {
   /** Big title at the top of the About page; one line per item. */
-  headline: ['Engineer.', 'Builder.', 'Student.'],
+  headline: ['Who is Ethan Kazenske?'],
   /** One or two sentences. Also used on the homepage and as the page's search-engine description. */
   intro:
     "I'm a Computer Science student at Purdue University, focused on building software products and exploring intelligent systems.",
@@ -38,7 +38,7 @@ export const aboutContent: AboutContent = {
   interests: ['Software Engineering', 'Artificial Intelligence', 'Robotics'],
   /** "Currently focused on" — what you're working on right now. */
   currentFocus: [
-    { title: 'Checkpoint', description: 'Building a social accountability platform.' },
+    { title: 'Checkpoint', description: 'Building a social accountability app.' },
     { title: 'FriendHand', description: 'Developing a robotic arm with kinematics and computer vision.' },
     { title: 'Orbital Simulator', description: 'Simulating spacecraft motion and orbital mechanics.' },
     { title: 'NASA SUITS', description: 'Developing voice-enabled AI systems for astronaut assistance.' },

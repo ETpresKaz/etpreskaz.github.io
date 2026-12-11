@@ -11,7 +11,7 @@ export const homeContent = {
    * folder name. Photos alternate sides: your photo on the right, then left, right…
    * Published projects left out of this list appear as rows underneath.
    */
-  sequence: ['checkpoint', 'friendhand', 'orbital-simulator', 'nasa-suits'],
+  sequence: ['lei', 'checkpoint', 'friendhand', 'orbital-simulator', 'nasa-suits'],
   project: {
     linkLabel: 'View project',
     /** Shown in a project's frame until it has a cover image or clip. */

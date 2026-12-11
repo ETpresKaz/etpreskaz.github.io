@@ -8,12 +8,12 @@ export function Header() {
   const { navigation, shortName, name } = siteConfig;
 
   return (
-    <header>
+    <header className="border-t-[6px] border-cobalt">
       <PageContainer className="flex items-baseline justify-between gap-6 py-5 md:py-8">
         <Link
           to="/"
           aria-label={`${name} — home`}
-          className="font-display text-[1.75rem] leading-none font-semibold uppercase transition-[color] hover:text-cobalt"
+          className="font-display text-[1.75rem] leading-none font-semibold text-cobalt uppercase transition-[color] hover:text-ink"
         >
           {shortName}
         </Link>
@@ -27,7 +27,7 @@ export function Header() {
                   className={({ isActive }) =>
                     cn(
                       'text-small font-medium underline-offset-[0.3em] transition-[color] hover:text-cobalt hover:underline',
-                      isActive && 'underline decoration-2',
+                      isActive && 'text-cobalt underline decoration-2',
                     )
                   }
                 >

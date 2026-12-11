@@ -11,9 +11,13 @@ export default defineProject({
   slug: 'orbital-simulator',
   title: 'Orbital Simulator',
   subtitle: 'Simulating spacecraft motion and orbital mechanics.',
-  description: 'A 2D spaceflight simulator, built in Java, that models a spacecraft orbiting Earth.',
+  description:
+    'A 2D spaceflight simulator, built in Java, where Earth, the Moon and a spacecraft all pull on each other.',
   intro:
-    'A 2D spaceflight simulator I built in Java and JavaFX, shown here as a browser companion that runs the same orbital physics.',
+    'A 2D spaceflight simulator I built in Java and JavaFX, with a transfer planner and an autopilot that flies to the Moon and back.',
+  /* Shown over the cover image when someone hovers over it on the homepage and Work page. */
+  summary:
+    'Earth, the Moon and a spacecraft all pull on each other, stepped forward with velocity Verlet. You fly with W/A/S/D burns while a HUD tracks altitude, speed, apoapsis, periapsis and Δv. A Hohmann and Moon transfer planner, a predicted path and an autopilot that reaches the Moon in about a minute of real time sit on top, backed by 226 tests.',
   category: 'Simulation',
   technologies: ['Java', 'JavaFX', 'Maven', 'JUnit 5'],
   year: 2026,
@@ -27,6 +31,7 @@ export default defineProject({
   // liveUrl: '',
   coverImage: cover,
   coverImageAlt:
-    'A frame from the simulator: after one speed-up the spacecraft’s path (blue) swings out beyond its starting orbit (dashed) around Earth.',
-  demo: { enabled: true, componentId: 'orbital-simulator' },
+    'The Java simulator mid-flight to the Moon: the autopilot is coasting the spacecraft away from Earth along a grey trail, a dashed orange line shows its predicted path, and the HUD lists altitude, speed, apoapsis, periapsis, Δv and a Hohmann transfer plan.',
+  // The browser demo is off while it's reworked. Turn it back on with:
+  // demo: { enabled: true, componentId: 'orbital-simulator' },
 });

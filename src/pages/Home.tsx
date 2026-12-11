@@ -56,7 +56,7 @@ export default function Home() {
               const side: Side = i % 2 === 0 ? 'left' : 'right';
               return (
                 <article key={project.slug} aria-labelledby={`${project.slug}-title`}>
-                  <Connector from={side === 'left' ? 'right' : 'left'} />
+                  <Connector from={side === 'left' ? 'right' : 'left'} className="scroll-draw" />
                   <ProjectStop project={project} side={side} />
                 </article>
               );
@@ -150,14 +150,14 @@ function Portrait({ className }: { className?: string }) {
   );
 
   return (
-    <div className={cn('group relative aspect-[4/5] overflow-hidden bg-ink text-paper', className)}>
+    <div className={cn('group relative aspect-[4/5] overflow-hidden bg-cobalt text-paper', className)}>
       <div id="portrait-about" className="flex h-full flex-col justify-end-safe gap-3 overflow-y-auto p-5 text-small sm:gap-4 sm:p-8 sm:text-body lg:text-small xl:text-body">
         <p className="text-body sm:text-lead">{intro}</p>
         {biography.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
         <p className="mt-2">
-          <Link to={paths.about} className="link font-medium focus-visible:outline-paper">
+          <Link to={paths.about} className="link link-inverse font-medium">
             {homeContent.portrait.linkLabel}
           </Link>
         </p>
@@ -188,11 +188,11 @@ function Portrait({ className }: { className?: string }) {
 function ProjectStop({ project, side }: { project: ProjectEntry; side: Side }) {
   return (
     <div className={`${row} gap-y-5`}>
-      <div className={cn(photoCols[side], 'lg:row-start-1')}>
-        <ProjectMedia project={project} aspectRatio="3 / 2" pendingLabel={homeContent.project.mediaPending} />
+      <div className={cn(photoCols[side], 'scroll-reveal lg:row-start-1')}>
+        <ProjectMedia project={project} aspectRatio="3 / 2" preferThumbnail pendingLabel={homeContent.project.mediaPending} revealSummary />
       </div>
-      <div className={cn(textCols[side], 'lg:self-end')}>
-        <h3 id={`${project.slug}-title`} className="font-display text-h2 uppercase">
+      <div className={cn(textCols[side], 'scroll-reveal lg:self-end')}>
+        <h3 id={`${project.slug}-title`} className="font-display text-h2 text-cobalt uppercase">
           {project.title}
         </h3>
         <p className="mt-3 max-w-[36ch] text-body">{project.description}</p>

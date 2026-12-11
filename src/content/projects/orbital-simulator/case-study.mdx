@@ -2,24 +2,20 @@ import architecture from './architecture.png';
 
 ## What it models
 
-Earth sits fixed at the centre with its real mass and radius. The spacecraft is pulled toward it by Newtonian gravity, and its position and velocity advance in fixed steps of a tenth of a second using velocity Verlet integration, which keeps a stable orbit stable over many laps instead of slowly spiralling.
+Earth, the Moon and the spacecraft all pull on each other with Newtonian gravity. Their positions and velocities advance in fixed steps using velocity Verlet integration, which keeps a stable orbit stable over many laps instead of slowly spiralling.
 
-In the original program you fly with the keyboard: W and S fire the engine along or against the direction of travel, A and D fire it toward or away from Earth, and the number keys load a low 400 km orbit, a stretched elliptical orbit or the 10,000 km orbit used above. Time can be sped up as far as 8,192×.
+You fly with the keyboard: W and S fire the engine along or against the direction of travel, and A and D fire it toward or away from the body you're orbiting. You can zoom, switch to a camera that follows the ship, leave trails behind each body and speed time up as far as 65,536×. A HUD shows altitude, speed, apoapsis, periapsis and Δv relative to whichever body the ship is closest to.
 
-## Try this
+## Planning and autopilot
 
-Press **Speed up** once, then **Play**. The spacecraft is now moving too fast to stay on a circle, so it climbs as it goes around: the far side of the orbit rises by about 3,800 km, and it comes back to the point where it fired at the same height as before. Press **Reset**, then try **Slow down** instead. Now the far side drops, by about 2,900 km. Keep slowing down and the low point eventually meets the surface.
+The newest version adds a Hohmann transfer planner and a Moon transfer planner, which work out the burns needed to reach a target orbit, and draws the ship's predicted path ahead of it. An autopilot flies to the Moon (key 8) or back to Earth (key 9) in about a minute of real time. It's backed by 226 passing tests, and the repository includes a reference of the equations it uses (`docs/EQUATIONS.md`).
 
-## How the original is built
+## How it’s built
 
 <Figure
   src={architecture}
   alt="Architecture diagram. SimulationApp, driven by keyboard input, runs the main loop and calls Simulation, which uses PhysicsEngine and Integrator; Integrator uses Gravity and updates the Spacecraft. Scenarios builds new simulations from Constants. Renderer and Camera draw the result. Spacecraft and CelestialBody extend Body, which uses Vector2D."
-  caption="How the Java classes fit together, from the original repository."
+  caption="How the Java classes fit together, from the repository."
 />
 
-It is written in Java with JavaFX for the window and drawing, built with Maven, and tested with JUnit 5. The math (an immutable 2D vector and the bodies) and the physics (gravity, thrust and the integrator) are separate from the rendering, which is what made it practical to port the physics to the browser. There is also a [video walkthrough](https://youtu.be/_uXKvNCvImw) of the original.
-
-## What the browser version changes
-
-The demo reuses the original's constants, gravity calculation, integrator and 0.1-second timestep, rewritten in TypeScript. To keep it quick to understand, it starts on the 10,000 km orbit, offers only the two burns that change speed, and applies each as a single 250 m/s change rather than a held thrust. Time speed 1× flies 500 seconds per real second, so a lap takes about 42 seconds; 5× and 20× run more of the same fixed steps per frame.
+It is written in Java with JavaFX for the window and drawing, built with Maven, and tested with JUnit 5. The math (an immutable 2D vector and the bodies) and the physics (gravity, thrust and the integrator) are kept separate from the rendering. There is also a [video walkthrough](https://youtu.be/_uXKvNCvImw) of an earlier version.

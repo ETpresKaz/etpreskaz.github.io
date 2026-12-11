@@ -4,7 +4,7 @@ import type { ExperienceEntry as Entry } from '@/types/content';
 /** One row: a narrow date column beside organization, role and description. Dates stack above on phones. */
 export function ExperienceEntry({ entry }: { entry: Entry }) {
   return (
-    <li className="grid gap-x-6 gap-y-2 border-b border-rule py-6 md:grid-cols-12 md:py-8">
+    <li className="scroll-reveal grid gap-x-6 gap-y-2 border-b border-rule py-6 md:grid-cols-12 md:py-8">
       <p className="text-small text-muted md:col-span-2 md:pt-1.5">
         <time dateTime={entry.start}>{formatDateRange(entry)}</time>
       </p>

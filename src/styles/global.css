@@ -58,8 +58,9 @@
 }
 
 @layer components {
-  /* Visible underline; turns cobalt and thickens on hover/focus. */
+  /* Cobalt with a visible underline; turns ink and thickens on hover/focus. */
   .link {
+    color: var(--color-cobalt);
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
@@ -69,8 +70,17 @@
   }
   .link:hover,
   .link:focus-visible {
-    color: var(--color-cobalt);
+    color: var(--color-ink);
     text-decoration-thickness: 2px;
+  }
+  /* Links on cobalt panels: the footer and the hover reveals. */
+  .link-inverse,
+  .link-inverse:hover,
+  .link-inverse:focus-visible {
+    color: var(--color-paper);
+  }
+  .link-inverse:focus-visible {
+    outline-color: var(--color-paper);
   }
 
   /*
@@ -111,6 +121,66 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Scroll animations. Driven by scroll position in CSS, so they cost no JavaScript and
+ * simply don't run in browsers without scroll-driven animations or for visitors who
+ * prefer reduced motion. Everything is fully visible without them.
+ *
+ *   .scroll-draw    the homepage's cobalt line draws downward as it comes into view
+ *   .scroll-reveal  a block rises slightly and fades in as it enters the screen
+ *   .scroll-settle  a photo frame whose image eases from a slight zoom to rest
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-draw {
+      animation: scroll-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+
+    .scroll-reveal {
+      animation: scroll-reveal var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 280px;
+    }
+    /* A figure inside a revealed group moves with the group, not on its own. */
+    .scroll-reveal .scroll-reveal {
+      animation: none;
+    }
+
+    .scroll-settle {
+      view-timeline-name: --settle;
+    }
+    .scroll-settle img {
+      animation: scroll-settle linear both;
+      animation-timeline: --settle;
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+@keyframes scroll-draw {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes scroll-reveal {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes scroll-settle {
+  from {
+    scale: 1.06;
   }
 }
 
