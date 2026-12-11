@@ -77,6 +77,7 @@ function CaseStudy({ project }: { project: ProjectEntry }) {
 
   return (
     <article>
+      <div aria-hidden="true" className="read-progress" />
       <Seo
         path={paths.project(project.slug)}
         title={project.title}
@@ -127,7 +128,7 @@ function CaseStudy({ project }: { project: ProjectEntry }) {
               <div className="self-start md:col-span-4 md:col-start-9">{details}</div>
             </div>
             {lead && (
-              <div className="mt-12 md:mt-16">
+              <div className="scroll-drift mt-12 md:mt-16">
                 <ProjectMedia project={project} priority />
               </div>
             )}
@@ -142,7 +143,7 @@ function CaseStudy({ project }: { project: ProjectEntry }) {
           </RichTextContent>
         )}
 
-        <nav aria-label="Project navigation" className="mt-section mb-12 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-body">
+        <nav aria-label="Project navigation" className="scroll-reveal mt-section mb-12 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-body">
           <Link to={paths.projects} className="link">
             Back to Work
           </Link>

@@ -31,4 +31,18 @@ Living with roommates means a steady stream of small coordination: who paid for 
 
 ## How it’s built
 
-The iOS frontend is built with React Native, Expo and TypeScript, with Expo Router for file-based navigation. Supabase provides the PostgreSQL database and authentication, with Sign in with Apple and row-level security to scope data access to each household. A separate Node.js API deployed on Vercel handles server-side operations such as AI-assisted recipe import.
+I’m the backend engineer on lei.
+
+### Mobile client
+
+The mobile client runs on Expo SDK 58, React Native 0.88, React 19, and TypeScript 6, with Expo Router handling file-based navigation and Reanimated driving UI transitions. It uses `useSyncExternalStore` for shared state and SQLite-backed storage to persist Supabase sessions and queue writes for retry.
+
+### Backend
+
+Supabase provides Auth, PostgreSQL, Realtime, and Storage, with Apple ID token sign-in and Postgres change subscriptions that refresh shared household data. SQL migrations define the schema and household-scoped row-level security policies, while Postgres RPCs handle operations such as expense splitting and balance calculations.
+
+A standalone TypeScript API runs on Node.js 24 in Vercel Functions. It validates Supabase bearer tokens and request payloads with Zod, and calls Claude server-side to turn recipe imports into structured drafts.
+
+### Shipping
+
+EAS Build defines separate development, internal preview, and production profiles, while database migrations and the Vercel API deploy independently of the mobile binary.

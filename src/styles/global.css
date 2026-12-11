@@ -124,6 +124,29 @@
   }
 }
 
+/* The rule itself is part of the design and shows without animation too. */
+.scroll-rule::before {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-bottom: 1rem;
+  background-color: var(--color-cobalt);
+  transform-origin: left;
+}
+
+/* Only shown where it can animate; a full bar that never moves would mean nothing. */
+.read-progress {
+  display: none;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+  background-color: var(--color-cobalt);
+  transform-origin: left;
+  pointer-events: none;
+}
+
 /*
  * Scroll animations. Driven by scroll position in CSS, so they cost no JavaScript and
  * simply don't run in browsers without scroll-driven animations or for visitors who
@@ -132,6 +155,12 @@
  *   .scroll-draw    the homepage's cobalt line draws downward as it comes into view
  *   .scroll-reveal  a block rises slightly and fades in as it enters the screen
  *   .scroll-settle  a photo frame whose image eases from a slight zoom to rest
+ *   .scroll-drift   the lead image on a project page drifts slower than the page as
+ *                   it scrolls away (a light parallax)
+ *   .scroll-rule    a short cobalt rule above case-study headings draws left to right
+ *   .read-progress  a thin cobalt bar along the top of the window that fills as you
+ *                   read a project page
+ *   .enter          the page title rises in once when a page opens (not scroll-linked)
  */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -159,6 +188,31 @@
       animation-timeline: --settle;
       animation-range: entry 0% cover 50%;
     }
+
+    .scroll-drift {
+      view-timeline-name: --drift;
+    }
+    .scroll-drift :is(img, video) {
+      animation: scroll-drift linear both;
+      animation-timeline: --drift;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .scroll-rule::before {
+      animation: scroll-rule var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 240px;
+    }
+
+    .read-progress {
+      display: block;
+      animation: read-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  .enter {
+    animation: enter 600ms var(--ease-out) both;
   }
 }
 
@@ -175,6 +229,33 @@
   from {
     opacity: 0;
     translate: 0 1.5rem;
+  }
+}
+
+@keyframes scroll-drift {
+  to {
+    /* Scaling 8% about the centre adds 4% at the top, so the 4% shift never shows a gap. */
+    scale: 1.08;
+    translate: 0 4%;
+  }
+}
+
+@keyframes scroll-rule {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes read-progress {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
   }
 }
 

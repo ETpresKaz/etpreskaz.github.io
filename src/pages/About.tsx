@@ -83,7 +83,7 @@ export default function About() {
 
         {focusRows.length > 0 && (
           <section aria-labelledby="focus-title" className="mt-section">
-            <h2 id="focus-title" className="mb-6 font-display text-h3 uppercase">
+            <h2 id="focus-title" className="scroll-reveal mb-6 font-display text-h3 uppercase">
               What I’m working on
             </h2>
             <IndexRows rows={focusRows} />

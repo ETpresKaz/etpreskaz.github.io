@@ -10,12 +10,12 @@ import { cn, withBase } from '@/lib/utils';
  */
 export const mdxComponents: MDXComponents = {
   h2: ({ children, ...props }) => (
-    <h2 className="mt-20 mb-5 font-display text-h2 text-cobalt uppercase first:mt-0" {...props}>
+    <h2 className="scroll-rule scroll-reveal mt-20 mb-5 font-display text-h2 text-cobalt uppercase first:mt-0" {...props}>
       {children}
     </h2>
   ),
   h3: ({ children, ...props }) => (
-    <h3 className="mt-12 mb-3 font-display text-h3 text-cobalt uppercase" {...props}>
+    <h3 className="scroll-reveal mt-12 mb-3 font-display text-h3 text-cobalt uppercase" {...props}>
       {children}
     </h3>
   ),
