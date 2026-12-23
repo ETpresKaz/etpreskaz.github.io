@@ -38,6 +38,8 @@ On a long transfer, a plan is only a starting estimate: other bodies pull the sh
   src={architecture}
   alt="Architecture diagram in five layers. Interface (JavaFX): SimulationApp runs the main loop, HUD and keys, and works with Renderer, Camera, MathSheet, Focus, Suggestion and TimeWarp. Planning and autopilot: TransferPlanner uses HohmannTransfer, LunarTransfer and InterplanetaryTransfer; Autopilot, extended by AltitudeAutopilot, MoonAutopilot and SiblingAutopilot, flies a plan and uses CourseCorrection, Ephemeris and TrajectoryPredictor. World and simulation: World loads solar_system.json, Scenarios adds ships, and Simulation tracks bodies, ships and spheres of influence, with a Trail. Physics: PhysicsEngine wraps the Integrator, which uses Gravity and moves each Body. Model and helpers: CelestialBody and Spacecraft extend Body; Constants, Format, Vector2D and BurnMode."
   caption="How the Java classes fit together, from the repository."
+  wide
+  zoomable
 />
 
 It is written in Java 25 with JavaFX for the window and drawing, built with Maven, and tested with JUnit 5. The view is an orthographic projection on a JavaFX canvas, so distant objects don’t shrink with depth. The repository includes a reference of the equations and their Java implementations (`docs/EQUATIONS.md`), and there is a [video walkthrough](https://youtu.be/_uXKvNCvImw) of an earlier version.
