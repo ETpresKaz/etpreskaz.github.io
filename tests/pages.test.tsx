@@ -90,6 +90,21 @@ describe('pages with the real content', () => {
     ]);
   });
 
+  it('links to the Purdue Hackers webring from the homepage, in the same tab', async () => {
+    await renderApp('/');
+    const ring = screen.getByRole('navigation', { name: 'Purdue Hackers webring' });
+    const links = within(ring).getAllByRole('link');
+    expect(links.map((l) => l.getAttribute('href'))).toEqual([
+      'https://ring.purduehackers.com/previous',
+      'https://ring.purduehackers.com/',
+      'https://ring.purduehackers.com/next',
+    ]);
+    for (const l of links) {
+      expect(l).not.toHaveAttribute('target');
+      expect(l.getAttribute('rel') ?? '').not.toMatch(/noreferrer/);
+    }
+  });
+
   it('renders About with the bio, the portrait and linked current work', async () => {
     await renderApp('/about/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('About Me');

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { ProjectMedia } from '@/components/projects/ProjectMedia';
 import { ProjectRows } from '@/components/projects/ProjectRows';
+import { Webring } from '@/components/content/Webring';
 import { aboutContent } from '@/content/pages/about';
 import { homeContent } from '@/content/pages/home';
 import { projects } from '@/lib/content';
@@ -116,6 +117,7 @@ function Opening() {
                 </span>
               ))}
             </p>
+            <Webring className="mt-4" />
           </div>
 
           {/*

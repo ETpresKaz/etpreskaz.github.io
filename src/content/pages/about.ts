@@ -28,7 +28,7 @@ export const aboutContent: AboutContent = {
   biography: [
     'I started programming freshman year of high school, and I have been fixated on building ever since. I started with simple games and little demos, but as I learned more I realized that I wanted to make projects that solved real problems.',
     'Once I started my freshman year at Purdue University, I met so many wonderful people that inspired me to build even more. I have been working on many different projects, and learning many new skills along the way.',
-    'I love a challenging problem, because I feel like they give me an opportinuty to learn something new about computer science but also myself. I am always looking for a new problem to solve, and excited to see how I can solve it.'
+    'I love a challenging problem, because I feel like they give me an opportunity to learn something new about computer science but also myself. I am always looking for a new problem to solve, and excited to see how I can solve it.'
   ],
   /** Shown as coloured tiles. */
   interests: ['Software Engineering', 'Artificial Intelligence', 'Robotics'],
