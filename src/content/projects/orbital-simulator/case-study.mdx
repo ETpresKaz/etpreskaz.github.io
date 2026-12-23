@@ -2,20 +2,42 @@ import architecture from './architecture.png';
 
 ## What it models
 
-Earth, the Moon and the spacecraft all pull on each other with Newtonian gravity. Their positions and velocities advance in fixed steps using velocity Verlet integration, which keeps a stable orbit stable over many laps instead of slowly spiralling.
+You start in a circular orbit 400 km above Earth, inside a solar system of the Sun, eight planets and eleven moons, with up to five ships you can launch at different altitudes. Masses, radii and orbits are read from a JSON file, and each body starts on its own tilted orbit, measured against Earth’s path around the Sun. Triton orbits Neptune backwards.
 
-You fly with the keyboard: W and S fire the engine along or against the direction of travel, and A and D fire it toward or away from the body you're orbiting. You can zoom, switch to a camera that follows the ship, leave trails behind each body and speed time up as far as 65,536×. A HUD shows altitude, speed, apoapsis, periapsis and Δv relative to whichever body the ship is closest to.
+Gravity from every body acts in all three dimensions. The Sun, planets and moons advance together using velocity Verlet, which updates motion from the acceleration at the start and end of each step, so a stable orbit stays stable over many laps. Ships feel the moving bodies without pulling them off course, and take shorter steps so fast, low orbits stay accurate when time is sped up. Spheres of influence decide which body a ship is currently orbiting, but crossing into the Moon’s does not switch off Earth’s gravity.
 
-## Planning and autopilot
+## Why 3D matters
 
-The newest version adds a Hohmann transfer planner and a Moon transfer planner, which work out the burns needed to reach a target orbit, and draws the ship's predicted path ahead of it. An autopilot flies to the Moon (key 8) or back to Earth (key 9) in about a minute of real time. It's backed by 226 passing tests, and the repository includes a reference of the equations it uses (`docs/EQUATIONS.md`).
+The first version was flat. In 3D, the Moon’s orbit is tilted about 5.1° from Earth’s path around the Sun, so a ship and the Moon can appear to meet when seen from above while passing thousands of kilometres apart vertically. Two extra thrust directions tilt the ship’s own orbit, and you can drag to rotate the camera and look at a path from above or edge-on. The camera only changes your view; firing the engine is the only thing that changes the flight.
+
+## Instruments and planning
+
+The display answers three questions:
+
+- **What orbit am I in?** The nearest and farthest points of the orbit, its shape and its period, worked out from the ship’s motion relative to the body it’s orbiting.
+- **Where will I go if I coast?** A copy of the simulation runs ahead with the engine off, with the other bodies still moving and pulling on the ship. It’s drawn as a dashed path.
+- **How do I get somewhere?** A transfer planner takes an altitude or a body’s name. Changing altitude uses a Hohmann transfer, an elliptical path between two circular orbits; trips to moving targets also need a launch window, so the target is there when the ship arrives.
+
+A math panel shows the current calculations, the planned burns and the autopilot’s recent decisions, using the actual numbers in the simulation.
+
+## Autopilot
+
+Each ship can fly its own plan, controlling thrust and time warp. Full thrust is 10 m/s², and the autopilot throttles down to finish a burn precisely.
+
+| Trip | Example | Flight controller |
+| --- | --- | --- |
+| A new altitude around the same body | `2000 km` | `AltitudeAutopilot` |
+| To a moon, or back to its planet | `Moon` from Earth | `MoonAutopilot` |
+| Between bodies orbiting the same parent | `Mars` from Earth, `Europa` from Io | `SiblingAutopilot` |
+
+On a long transfer, a plan is only a starting estimate: other bodies pull the ship off it. Course correction measures the expected miss in two directions on a plane perpendicular to the incoming path (the B-plane) and uses Newton’s method to refine both corrections together, which in 3D means fixing the passing distance and the alignment with the target’s orbital plane at once. The search runs on a copy in the background while simulated time pauses, so the burn stays in sync with the ship.
 
 ## How it’s built
 
 <Figure
   src={architecture}
-  alt="Architecture diagram. SimulationApp, driven by keyboard input, runs the main loop and calls Simulation, which uses PhysicsEngine and Integrator; Integrator uses Gravity and updates the Spacecraft. Scenarios builds new simulations from Constants. Renderer and Camera draw the result. Spacecraft and CelestialBody extend Body, which uses Vector2D."
+  alt="Architecture diagram in five layers. Interface (JavaFX): SimulationApp runs the main loop, HUD and keys, and works with Renderer, Camera, MathSheet, Focus, Suggestion and TimeWarp. Planning and autopilot: TransferPlanner uses HohmannTransfer, LunarTransfer and InterplanetaryTransfer; Autopilot, extended by AltitudeAutopilot, MoonAutopilot and SiblingAutopilot, flies a plan and uses CourseCorrection, Ephemeris and TrajectoryPredictor. World and simulation: World loads solar_system.json, Scenarios adds ships, and Simulation tracks bodies, ships and spheres of influence, with a Trail. Physics: PhysicsEngine wraps the Integrator, which uses Gravity and moves each Body. Model and helpers: CelestialBody and Spacecraft extend Body; Constants, Format, Vector2D and BurnMode."
   caption="How the Java classes fit together, from the repository."
 />
 
-It is written in Java with JavaFX for the window and drawing, built with Maven, and tested with JUnit 5. The math (an immutable 2D vector and the bodies) and the physics (gravity, thrust and the integrator) are kept separate from the rendering. There is also a [video walkthrough](https://youtu.be/_uXKvNCvImw) of an earlier version.
+It is written in Java 25 with JavaFX for the window and drawing, built with Maven, and tested with JUnit 5. The view is an orthographic projection on a JavaFX canvas, so distant objects don’t shrink with depth. The repository includes a reference of the equations and their Java implementations (`docs/EQUATIONS.md`), and there is a [video walkthrough](https://youtu.be/_uXKvNCvImw) of an earlier version.

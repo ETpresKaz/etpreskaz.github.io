@@ -12,12 +12,12 @@ export default defineProject({
   title: 'Orbital Simulator',
   subtitle: 'Simulating spacecraft motion and orbital mechanics.',
   description:
-    'A 2D spaceflight simulator, built in Java, where Earth, the Moon and a spacecraft all pull on each other.',
+    'A 3D spaceflight simulator, built in Java, with the Sun, eight planets, eleven moons and up to five spacecraft.',
   intro:
-    'A 2D spaceflight simulator I built in Java and JavaFX, with a transfer planner and an autopilot that flies to the Moon and back.',
+    'A 3D spaceflight simulator I built in Java and JavaFX. Fly a ship by hand, predict where it will coast, or let an autopilot fly it to a new orbit, a moon or another planet.',
   /* Shown over the cover image when someone hovers over it on the homepage and Work page. */
   summary:
-    'Earth, the Moon and a spacecraft all pull on each other, stepped forward with velocity Verlet. You fly with W/A/S/D burns while a HUD tracks altitude, speed, apoapsis, periapsis and Δv. A Hohmann and Moon transfer planner, a predicted path and an autopilot that reaches the Moon in about a minute of real time sit on top, backed by 226 tests.',
+    'The Sun, eight planets, eleven moons and up to five ships, stepped forward with velocity Verlet in three dimensions. You fly with six thrust directions, two of which tilt the orbit, while a math panel shows every calculation with the live numbers. A transfer planner, a coast predictor and three autopilots fly altitude changes, trips to moons and planet-to-planet transfers, correcting course on the way.',
   category: 'Simulation',
   technologies: ['Java', 'JavaFX', 'Maven', 'JUnit 5'],
   year: 2026,
@@ -32,6 +32,5 @@ export default defineProject({
   coverImage: cover,
   coverImageAlt:
     'The Java simulator mid-flight to the Moon: the autopilot is coasting the spacecraft away from Earth along a grey trail, a dashed orange line shows its predicted path, and the HUD lists altitude, speed, apoapsis, periapsis, Δv and a Hohmann transfer plan.',
-  // The browser demo is off while it's reworked. Turn it back on with:
-  // demo: { enabled: true, componentId: 'orbital-simulator' },
+  demo: { enabled: true, componentId: 'orbital-simulator' },
 });

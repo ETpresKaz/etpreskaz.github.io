@@ -61,12 +61,11 @@ describe('pages with the real content', () => {
     expect(within(list).queryByText('2026')).toBeNull();
   });
 
-  it('leads the Orbital Simulator page with the cover image while the demo is off', async () => {
+  it('leads the Orbital Simulator page with the interactive demo', async () => {
     const { container } = await renderApp('/projects/orbital-simulator/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Orbital Simulator');
-    expect(screen.getByText(/a transfer planner and an autopilot that flies to the Moon and back/)).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: /Interactive demonstration/ })).toBeNull();
-    expect(screen.getByRole('img', { name: /mid-flight to the Moon/ })).toBeInTheDocument();
+    expect(screen.getByText(/let an autopilot fly it to a new orbit, a moon or another planet/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Interactive demonstration/ })).toBeInTheDocument();
     expect(container.querySelector('a[href="https://github.com/ETpresKaz/CS-193-PROJECT"][rel="noopener noreferrer"]')).not.toBeNull();
   });
 

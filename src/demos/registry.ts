@@ -20,7 +20,7 @@ export const demoRegistry: Record<string, DemoDefinition> = {
   'orbital-simulator': {
     title: 'Orbital simulator',
     description:
-      'A browser companion to the original Java project: the same Newtonian gravity and velocity-Verlet integrator, ported to TypeScript. Each Speed up or Slow down press changes the spacecraft’s speed by 250 m/s.',
+      'Prograde speeds the ship up along its direction of travel; retrograde slows it down. If it hits the planet or leaves the frame, it starts over.',
     load: () => import('./orbital/OrbitalDemo'),
     layout: 'flow',
     theme: 'light',
