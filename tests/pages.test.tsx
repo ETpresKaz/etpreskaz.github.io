@@ -22,7 +22,7 @@ describe('pages with the real content', () => {
     const toggle = screen.getByRole('button', { name: /Show about me/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     const about = document.getElementById(toggle.getAttribute('aria-controls')!)!;
-    expect(about).toHaveTextContent("I'm a Computer Science student at Purdue University");
+    expect(about).toHaveTextContent('I am a Computer Science student at Purdue University');
     expect(within(about).getByRole('link', { name: 'More about me' })).toHaveAttribute('href', '/about/');
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -92,17 +92,17 @@ describe('pages with the real content', () => {
 
   it('renders About with the bio, the portrait and linked current work', async () => {
     await renderApp('/about/');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Who is Ethan Kazenske?');
-    expect(screen.getByText(/focused on building software products and exploring intelligent systems/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('About Me');
+    expect(screen.getByText(/builds software that solves problems/)).toBeInTheDocument();
     expect(screen.getAllByRole('img').map((i) => i.getAttribute('alt'))).toEqual([
-      'Ethan Kazenske in a navy suit and plaid tie, smiling on a stone balcony.',
+      'Ethan Kazenske in a navy suit and plaid tie, smiling on a balcony.',
     ]);
     const focus = screen.getByRole('region', { name: 'What I’m working on' });
     for (const [name, href] of [
+      ['Lei', '/projects/lei/'],
       ['Checkpoint', '/projects/checkpoint/'],
       ['FriendHand', '/projects/friendhand/'],
       ['Orbital Simulator', '/projects/orbital-simulator/'],
-      ['NASA SUITS', '/projects/nasa-suits/'],
     ]) {
       expect(within(focus).getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute('href', href);
     }
